@@ -1,0 +1,131 @@
+"""Run: python -m basel [--out out]. All money inputs are VND."""
+import argparse
+import csv
+import json
+from dataclasses import asdict, fields
+from decimal import Decimal as D, ROUND_HALF_UP
+from pathlib import Path
+
+from .engine import Capital, Exposure, calculate, planning_limits
+from .study import PLANS, bridge, capital_bridge, demo_snapshots, scenario_grid, summarize
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPOSURE_FIELDS = tuple(f.name for f in fields(Exposure))
+TEXT_FIELDS = {"facility_id", "obligor_id", "segment", "commitment", "repayment_source"}
+OPTIONAL_FIELDS = {"appraisal", "repayment_source", "revenue", "assets", "borrowings", "equity"}
+
+
+def read_snapshot(path):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if tuple(reader.fieldnames or ()) != EXPOSURE_FIELDS:
+            raise ValueError(f"{path}: expected the header from snapshot-before.csv")
+        exposures = []
+        for line, row in enumerate(reader, 2):
+            try:
+                if None in row or any(v is None for v in row.values()):
+                    raise ValueError("irregular number of columns")
+                values = {}
+                for key, raw in row.items():
+                    raw = raw.strip()
+                    if not raw and key in OPTIONAL_FIELDS:
+                        values[key] = None
+                    elif key in TEXT_FIELDS:
+                        values[key] = raw
+                    else:
+                        values[key] = int(raw)
+                exposures.append(Exposure(**values))
+            except ValueError as error:
+                raise ValueError(f"{path}:{line}: {error}") from error
+        return exposures
+
+
+def load_capital(path):
+    with path.open(encoding="utf-8-sig") as handle:
+        data = json.load(handle, parse_float=D)
+    def period(key):
+        return Capital(**{name: D(amount) for name, amount in data[key].items()})
+    return period("before"), period("after"), data["planning"]
+
+
+def audit_vpbank():
+    """Disclosure arithmetic only, using published aggregate TT41 RWA."""
+    with (ROOT / "data/vpbank-disclosure.csv").open(encoding="utf-8", newline="") as handle:
+        result = []
+        for row in csv.DictReader(handle):
+            ratio = D(row["own_funds_vnd_bn"]) * 100 / D(row["total_rwa_vnd_bn"])
+            rounded = ratio.quantize(D(".01"), rounding=ROUND_HALF_UP)
+            published = D(row["published_car_pct"])
+            result.append({**row, "recalculated_car_pct": rounded, "matches": rounded == published})
+    return result
+
+
+def write_csv(path, records):
+    rows = list(records)
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def row_records(rows):
+    for row in rows:
+        yield {
+            **asdict(row.exposure),
+            "gross_e": row.gross, "net_e": row.net,
+            "ccf_pct": row.ccf, "ccf_citation": row.ccf_rule,
+            "rw_pct": row.weight, "rw_citation": row.weight_rule,
+            "ltv_pct": row.ltv_pct, "customer_rwa": row.rwa,
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Vietnam credit RWA and capital planning lab")
+    parser.add_argument("--out", type=Path, default=Path("out"))
+    parser.add_argument("--before", type=Path, help="Earlier exposure snapshot CSV")
+    parser.add_argument("--after", type=Path, help="Later exposure snapshot CSV")
+    parser.add_argument("--capital", type=Path, default=ROOT / "data/capital.json")
+    args = parser.parse_args()
+    if bool(args.before) != bool(args.after):
+        parser.error("--before and --after must be supplied together")
+    try:
+        before, after = (
+            (read_snapshot(args.before), read_snapshot(args.after))
+            if args.before else demo_snapshots()
+        )
+        capital0, capital1, config = load_capital(args.capital)
+        limits = planning_limits(D(config["internal_car_pct"]) / 100, config["adoption_year"])
+        rows0, rows1 = calculate(before), calculate(after)
+        s0, s1 = summarize(rows0, capital0), summarize(rows1, capital1)
+        movements = bridge(rows0, rows1)
+        deltas = capital_bridge(s0, s1, movements)
+        grid = scenario_grid(after, capital1, limits)
+        published = audit_vpbank()
+    except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as error:
+        parser.exit(2, f"Input or reconciliation error: {error}\n")
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    write_csv(args.out / "snapshot-before.csv", map(asdict, before))
+    write_csv(args.out / "snapshot-after.csv", map(asdict, after))
+    write_csv(args.out / "loan-rwa-before.csv", row_records(rows0))
+    write_csv(args.out / "loan-rwa-after.csv", row_records(rows1))
+    write_csv(args.out / "movement-by-facility.csv", movements)
+    write_csv(args.out / "scenario-grid.csv", grid)
+    write_csv(args.out / "vpbank-car-check.csv", published)
+    report = {"scope": "custom inputs" if args.before else "synthetic case",
+              "planning": config, "limits": limits, "mix_pct_sme_retail_mortgage": PLANS,
+              "before": s0, "after": s1, "bridge": deltas}
+    (args.out / "summary.json").write_text(json.dumps(report, default=str, indent=2) + "\n", encoding="utf-8")
+    payload = json.dumps({"summary": report, "scenarios": grid}, default=str, ensure_ascii=False)
+    dashboard = (ROOT / "basel/dashboard.html").read_text(encoding="utf-8")
+    dashboard = dashboard.replace("__LAB_PAYLOAD__", payload.replace("<", r"\u003c"))
+    (args.out / "capital-lab.html").write_text(dashboard, encoding="utf-8")
+
+    print(f"Customer RWA: {s0['customer_rwa']/10**9:,.2f} -> {s1['customer_rwa']/10**9:,.2f} bn VND")
+    print(f"CAR: {s0['ratios']['car']:.2%} -> {s1['ratios']['car']:.2%}")
+    print(f"VPBank disclosure arithmetic: {sum(r['matches'] for r in published)}/{len(published)} match")
+    print(f"Results: {args.out.resolve()}")
+
+
+if __name__ == "__main__":
+    main()

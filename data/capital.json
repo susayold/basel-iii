@@ -1,0 +1,24 @@
+{
+  "before": {
+    "cet1": 88000000000,
+    "tier1": 96000000000,
+    "own_funds": 125000000000,
+    "operational_charge": 5600000000,
+    "market_charge": 1600000000,
+    "other_credit_rwa": 16000000000,
+    "counterparty_rwa": 3000000000
+  },
+  "after": {
+    "cet1": 92000000000,
+    "tier1": 100000000000,
+    "own_funds": 133000000000,
+    "operational_charge": 6000000000,
+    "market_charge": 1700000000,
+    "other_credit_rwa": 17000000000,
+    "counterparty_rwa": 3500000000
+  },
+  "planning": {
+    "internal_car_pct": 11.5,
+    "adoption_year": 4
+  }
+}

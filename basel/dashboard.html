@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam Credit RWA &amp; Capital Lab</title>
+<style>
+:root{--ink:#14252d;--secondary:#50656c;--border:#cbd9dc;--brand:#12665b;--tint:#eaf5f0;--warn:#984432;--surface:#fff;color:var(--ink);background:#f3f7f7;font:16px/1.52 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0}header{background:#102e35;color:#f3fffb;padding:2.1rem max(1rem,calc((100% - 1024px)/2)) 2.4rem}h1{margin:.15rem 0;font-size:clamp(1.8rem,4vw,3rem);line-height:1.12;letter-spacing:-.04em}h2{margin:0 0 .65rem;font-size:1.24rem}h3{margin:0;font-size:1rem}p{margin:.35rem 0}header p{color:#d7e9e4}.scope{font-size:.85rem}main{width:min(1024px,calc(100% - 2rem));margin:1.25rem auto 2.5rem;display:grid;gap:1.15rem}.panel{background:var(--surface);border:1px solid var(--border);padding:1.15rem;border-radius:14px}.metrics,.controls,.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}.metric{padding:.7rem .8rem;background:var(--tint);border-radius:9px}.metric strong,.ratio{font-size:1.35rem;display:block;font-variant-numeric:tabular-nums}.metric small,.muted{color:var(--secondary)}.controls{grid-template-columns:1fr 1fr;margin-bottom:1rem}.controls label{display:block;font-weight:650}input[type=range],select{width:100%;accent-color:var(--brand)}select{padding:.45rem;border:1px solid var(--border);background:white;color:var(--ink);font:inherit;border-radius:7px}.plan{border-top:2px solid var(--border);padding:.6rem 0}.pass{color:var(--brand);font-weight:650}.miss{color:var(--warn);font-weight:650}.bar{margin:.4rem 0;height:.52rem;background:#e3ebea;border-radius:999px;position:relative}.fill{height:100%;border-radius:999px;background:var(--brand)}.miss-bar{background:var(--warn)}.marker{position:absolute;top:-.18rem;height:.87rem;width:2px;background:#18323b}.details{font-size:.89rem;color:var(--secondary)}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:.42rem .2rem;border-bottom:1px solid var(--border)}td:last-child,th:last-child{text-align:right}th{text-align:left}summary{cursor:pointer;font-weight:650}footer{font-size:.87rem;color:var(--secondary)}a{color:#125c53}@media(max-width:640px){.plans{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:1.1rem}}@media(max-width:400px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="scope" id="scope"></div><h1>RWA &amp; Kế hoạch vốn</h1><p>So sánh dư địa tăng trưởng khi cơ cấu giải ngân và giá nhà thay đổi.</p></header>
+<main>
+<section class="panel" aria-labelledby="position"><h2 id="position">Vị thế vốn giữa hai kỳ</h2><div class="metrics" id="metrics"></div></section>
+<section class="panel" aria-labelledby="planning"><h2 id="planning">Thử phương án tăng trưởng</h2>
+<div class="controls">
+<div><label for="growth">Tăng dư nợ gốc · <output id="growth-out" for="growth">15%</output></label><input id="growth" type="range" min="0" max="30" value="15"></div>
+<div><label for="shock">Giảm giá định giá nhà</label><select id="shock"><option value="0">0%</option><option value="5">5%</option><option value="10">10%</option><option value="15">15%</option><option value="20" selected>20%</option></select></div>
+</div>
+<p class="muted" id="limits"></p>
+<div class="plans" id="plans" aria-live="polite"></div>
+<p class="details" id="readout"></p>
+</section>
+<details class="panel" open><summary>Giải thích thay đổi RWA giữa hai kỳ</summary><table><thead><tr><th scope="col">Yếu tố</th><th scope="col">Thay đổi (tỷ VND)</th></tr></thead><tbody id="bridge"></tbody></table></details>
+<footer>Phạm vi học tập. Kịch bản giữ vốn và các cấu phần RWA ngoài danh mục khách hàng cố định. <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/14-nhnn.pdf">Thông tư 14/2025/TT-NHNN</a></footer>
+</main>
+<script id="lab-data" type="application/json">__LAB_PAYLOAD__</script>
+<script>
+"use strict";
+const {summary, scenarios} = JSON.parse(document.getElementById("lab-data").textContent);
+const label = {sme_led:"Ưu tiên SME", balanced:"Cân bằng", mortgage_led:"Ưu tiên vay mua nhà"};
+const ratios = {cet1:"CET1",tier1:"Tier 1",car:"CAR"};
+const factors = {entries:"Khoản mới",exits:"Khoản rời danh mục",exposure_effect:"Thay đổi giá trị ròng",weight_effect:"Thay đổi hệ số rủi ro",other_rwa:"Cấu phần RWA ngoài danh mục khách hàng"};
+const money = new Intl.NumberFormat("vi-VN",{maximumFractionDigits:2,minimumFractionDigits:2});
+const percent = n => money.format(Number(n)) + "%";
+const bn = n => money.format(Number(n) / 1e9);
+const byId = id => document.getElementById(id);
+byId("scope").textContent = summary.scope === "synthetic case" ? "THÔNG TƯ 14 · DANH MỤC MÔ PHỎNG" : "THÔNG TƯ 14 · DỮ LIỆU TÙY CHỈNH";
+const base = summary.before, latest = summary.after;
+byId("metrics").innerHTML = [
+ ["RWA tín dụng danh mục",bn(base.customer_rwa)+" → "+bn(latest.customer_rwa),"tỷ VND"],
+ ["Tổng RWA",bn(base.total_rwa)+" → "+bn(latest.total_rwa),"tỷ VND"],
+ ["CAR",percent(base.ratios.car*100)+" → "+percent(latest.ratios.car*100),"Vốn tự có / tổng RWA"]
+].map(([name,value,unit])=>'<div class="metric"><small>'+name+'</small><strong>'+value+'</strong><small>'+unit+'</small></div>').join("");
+byId("bridge").innerHTML = Object.entries(summary.bridge.rwa_steps).map(([k,v])=>"<tr><td>"+factors[k]+"</td><td>"+bn(v)+"</td></tr>").join("");
+const target = Number(summary.limits.car)*100;
+byId("limits").textContent = "Ngưỡng kế hoạch · CET1 "+percent(summary.limits.cet1*100)+" · Tier 1 "+percent(summary.limits.tier1*100)+" · CAR "+percent(target);
+function render(){
+ const growth = Number(byId("growth").value), haircut = Number(byId("shock").value);
+ byId("growth-out").textContent=growth+"%";
+ const subset=scenarios.filter(x=>x.haircut_pct===haircut);
+ const rows=subset.filter(x=>x.growth_pct===growth);
+ const scale=Math.max(target,...rows.map(x=>Number(x.car_pct)))*1.11;
+ byId("plans").innerHTML=rows.map(x=>{
+   const mix=summary.mix_pct_sme_retail_mortgage[x.plan];
+   const acceptable=subset.filter(k=>k.plan===x.plan && k.meets_limits);
+   const max=acceptable.at(-1);
+   const maximum=max?(max.growth_pct===30?"≥30%":max.growth_pct+"%"):"—";
+   const verdict=x.meets_limits?"Đạt cả ba ngưỡng":"Dưới ngưỡng "+ratios[x.binding_constraint];
+   return '<article class="plan"><h3>'+label[x.plan]+'</h3><div class="details">SME / bán lẻ / mua nhà · '+mix.join(" / ")+'%</div><span class="ratio">'+percent(x.car_pct)+'</span><div class="bar" aria-hidden="true"><div class="fill '+(x.meets_limits?"":"miss-bar")+'" style="width:'+(x.car_pct/scale*100)+'%"></div><span class="marker" style="left:'+(target/scale*100)+'%"></span></div><div class="'+(x.meets_limits?"pass":"miss")+'">'+verdict+'</div><div class="details">RWA khách hàng '+bn(x.customer_rwa)+' tỷ · Tăng tối đa '+maximum+'</div></article>';
+ }).join("");
+ byId("readout").textContent="Dư nợ gốc mới "+bn(rows[0].new_drawn)+" tỷ VND. Mức tăng tối đa được tìm trên lưới 0–30%, bước 1 điểm phần trăm.";
+}
+byId("growth").addEventListener("input",render);
+byId("shock").addEventListener("change",render);
+render();
+</script>
+</body>
+</html>

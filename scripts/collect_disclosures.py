@@ -30,11 +30,52 @@ TITLES = {
     "ctgpro": "VietinBank · Bản cập nhật cáo bạch trái phiếu, 11/2026",
     "tcb": "Techcombank · Hồ sơ chào bán TCBL, 11/2026",
 }
+# Selected archival tables, including the comparator column where useful.
+URLS.update({
+    "vp22": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2022/car-disclosures-report-q4-2022.pdf",
+    "vp23": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2023/cong-bo-thong-tin-ty-le-an-toan-von-q4-2023.pdf",
+    "vp24": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2024/cong-bo-thong-tin-ty-le-an-toan-von-q4-2024.pdf",
+    "vp25h1": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/2025/cong-bo-thong-tin-ty-le-an-toan-von-quy-2-2025.pdf",
+    "tcb21": "https://techcombank.com/content/dam/techcombank/public-site/imported-assets/CAR_Report_for_31122021_daa28aecbd.pdf",
+    "tcb22": "https://techcombank.com/content/dam/techcombank/public-site/imported-assets/CAR-DISCLOSURE-REPORT-20221231-for-approval-v2-Copy-26013c942e.pdf",
+    "tcb23": "https://techcombank.com/content/dam/techcombank/public-site/documents/car-disclosure-report-1h2024-final.pdf",
+    "tcb24": "https://techcombank.com/content/dam/techcombank/public-site/documents/car-disclosure-report-2h2024.pdf",
+    "tcb25": "https://techcombank.com/content/dam/techcombank/public-site/documents/car-disclosure-report-2h2025-final.pdf",
+    "vib21": "https://www.vib.com.vn/wps/wcm/connect/878bffda-20a1-4a85-ae9f-65da91e644f8/VIB%2BPillar%2B3%2BReport.Final_EN%2B31.12.2021%5B3%5D.pdf?CVID=o3h8t0X&MOD=AJPERES",
+    "vib22": "https://www.vib.com.vn/wps/wcm/connect/a2bc53bc-1733-475f-827c-3cb719ba2475/VIB%2BPillar%2B3%2BReport.Final_EN%2B31.12.2022.pdf?CVID=oAAf4hm&MOD=AJPERES",
+    "vib23": "https://www.vib.com.vn/wps/wcm/connect/8370c71c-7d8c-4bcf-b755-aadfcd05fc6a/VIB%20Pillar%203%20Report.Final_EN%2030.06.2024.pdf?CVID=pgsxDGn&MOD=AJPERES",
+    "ctgpro23": "https://owa.hnx.vn/ftp/cims/2023/10_W4/000000013088156_1._BCB_CTG123018_compressed.pdf",
+    "ctgpro25": "https://www.vbse.vn/wp-content/uploads/2025/03/2.-CTG_Ban-thong-tin-cap-nhat-Ban-cao-bach.pdf",
+    "vib25": "https://www.vib.com.vn/storage/file/301026-d79ceeba-9f4b-436f-8555-12d165eb1f0f.pdf?fileName=VIB+Pillar+3+Report.Final_VN+31.12.2025.pdf",
+    "vib24cmp": "https://www.vib.com.vn/wps/wcm/connect/ebaa8426-2167-49dc-a88f-d425dfe48758/VIB%2BPillar%2B3%2BReport.Final_EN%2B30.06.2026.pdf?CVID=pL4wXiC&MOD=AJPERES"
+}
+)
+TITLES.update({
+    "vp22": "VPBank · Công bố CAR Q4/2022",
+    "vp23": "VPBank · Công bố CAR Q4/2023",
+    "vp24": "VPBank · Công bố CAR Q4/2024",
+    "vp25h1": "VPBank · Công bố CAR Q2/2025",
+    "tcb21": "Techcombank · Công bố CAR 31/12/2021",
+    "tcb22": "Techcombank · Công bố CAR 31/12/2022",
+    "tcb23": "Techcombank · Công bố CAR 30/06/2024",
+    "tcb24": "Techcombank · Công bố CAR 31/12/2024",
+    "tcb25": "Techcombank · Công bố CAR 31/12/2025",
+    "vib21": "VIB · Công bố CAR 31/12/2021",
+    "vib22": "VIB · Công bố CAR 31/12/2022",
+    "vib23": "VIB · Công bố CAR 30/06/2024",
+    "vib24cmp": "VIB · Bảng CAR 30/06/2025 và 31/12/2024",
+    "ctgpro23": "VietinBank · Cáo bạch niêm yết CTG123018 trên HNX",
+    "ctgpro25": "VietinBank · Bản cập nhật cáo bạch trái phiếu, 03/2025",
+    "vib25": "VIB · Công bố CAR 31/12/2025 theo TT41",
+})
+
 # Figures transcribed from scanned pages. A changed PDF requires a fresh visual review.
 SCAN_SHA = {
     "vibh1": "13884188fe083174147f11c8e6fd20aac26177ac16713ed28fc99f44bc87159c",
     "ctgh1": "c494b4ca48924f602e1f804687c53611de25f0ad69536c64a62457fb18c5872b",
     "ctgpro": "c4607a588d5f713e53a2aba2663d329810010148f50c3ea7d7302844f4217ab9",
+    "ctgpro23": "a7dc089e64f029b44135ae8671f36ee833272d3757d17847cb770d4f9df7349a",
+    "ctgpro25": "f49b6250af568689e2fc1cbba4056a6d3d6e1fc4d75d0b18a6abad4637ea2465",
     "tcb": "d9085471852881f9393c9bb8e1484badf731f40d698ac5a72fb638fadc8e8061",
 }
 PERIODS = ("2024-12-31", "2025-12-31", "2026-06-30", "2026-09-30")
@@ -59,23 +100,26 @@ def normalized(value):
                    if not unicodedata.combining(c) and not c.isspace())
 
 
-def table_value(page, label, percent=False):
+def table_value(page, label, columns=4, prefix=False):
     target = normalized(label)
     candidates = []
     for line in page.splitlines():
         cells = re.split(r"\s{2,}", line.strip())
-        # The layout extractor sometimes divides a label across multiple cells.
-        if len(cells) >= 5 and normalized(" ".join(cells[:-4])) == target:
-            candidates.append(cells[-4:])
-    pattern = r"\d+\.\d+%" if percent else r"\d{1,3}(?:,\d{3})*"
-    if len(candidates) != 1 or not all(re.fullmatch(pattern, c) for c in candidates[0]):
-        raise ValueError(f"Expected 4 numeric columns in exactly one row for {label!r}: {candidates}")
+        if len(cells) <= columns:
+            continue
+        head = normalized(" ".join(cells[:-columns]))
+        tail = cells[-columns:]
+        numeric = all(re.fullmatch(r"[0-9][0-9,]*(?:\.[0-9]+)?%?", cell) for cell in tail)
+        if numeric and (head == target or (prefix and head.startswith(target))):
+            candidates.append(tail)
+    if len(candidates) != 1:
+        raise ValueError(f"Expected {columns} values in exactly one row for {label!r}: {candidates}")
     return [D(c.replace(",", "").rstrip("%")) for c in candidates[0]]
 
 
 def record(source, sha, bank, period, scope, pages, car, capital=None, total=None,
            parts=None, *, framework="TT41", unit="tỷ VND", method="pdf_text",
-           kind="published", car_digits=2, tolerance=D("2"), known_gap=None):
+           kind="published", car_digits=2, tolerance=D("2"), known_gap=None, known_car=None):
     if parts is None:
         parts = (None,) * 4
     if capital is None:
@@ -88,11 +132,15 @@ def record(source, sha, bank, period, scope, pages, car, capital=None, total=Non
             raise ValueError(f"{bank} {period} {scope}: invalid capital data")
         recalculated = (capital / total * 100).quantize(D(10) ** -car_digits, ROUND_HALF_UP)
         residual = total - sum(parts)
-        if recalculated != car or (abs(residual) > tolerance and residual != known_gap):
+        if ((recalculated != car and (recalculated, car) != known_car)
+                or (abs(residual) > tolerance and residual != known_gap)):
             raise ValueError(f"{bank} {period} {scope}: CAR or RWA check failed: {recalculated=}, {car=}, {residual=}")
-        check = "matched_derived" if kind == "derived" else "matched"
+        if recalculated != car:
+            check = "car_mismatch"
+        else:
+            check = "matched_derived" if kind == "derived" else "matched"
         if abs(residual) > tolerance:
-            check = "matched_component_gap"
+            check += "_component_gap"
     row = {
         "bank": bank, "period": period, "scope": scope, "framework": framework,
         "published_car_pct": car, "own_funds_vnd_bn": capital, "total_rwa_vnd_bn": total,
@@ -105,27 +153,119 @@ def record(source, sha, bank, period, scope, pages, car, capital=None, total=Non
     return row
 
 
+def year_end(year):
+    return f"{year}-12-31"
+
+
+def june(year):
+    return f"{year}-06-30"
+
+
+VP_VI = ("A Tổng tài sản có rủi ro", "Tài sản có rủi ro Tín dụng",
+         "Tài sản có rủi ro Tín dụng đối tác", "Tài sản có rủi ro Hoạt động",
+         "Tài sản có rủi ro Thị trường", "C Vốn tự có", "Tỷ lệ an toàn vốn (CAR)")
+VP_EN = ("A Total Risk Weighted Assets", "Credit risk weighted assets",
+         "Counterparty risk weighted assets", "Operational risk weighted assets",
+         "Market risk weighted assets", "C Available Capital", "Capital Adequacy Ratio (CAR)")
 VP_TABLES = {
-    "vpq3": (6, ("A Tổng tài sản có rủi ro", "Tài sản có rủi ro Tín dụng",
-                 "Tài sản có rủi ro Tín dụng đối tác", "Tài sản có rủi ro Hoạt động",
-                 "Tài sản có rủi ro Thị trường", "C Vốn tự có", "Tỷ lệ an toàn vốn (CAR)")),
-    "vpq2": (7, ("A Total Risk Weighted Assets", "Credit risk weighted assets",
-                 "Counterparty risk weighted assets", "Operational risk weighted assets",
-                 "Market risk weighted assets", "C Available Capital", "Capital Adequacy Ratio (CAR)")),
+    "vpq3": (6, VP_VI, (PERIODS[3], PERIODS[2]), 2),
+    "vpq2": (7, VP_EN, (PERIODS[2], PERIODS[1]), 2),
+    "vp22": (7, VP_EN, (year_end(2022), year_end(2021)), 2),
+    "vp23": (7, VP_VI, (year_end(2023), year_end(2022)), 2),
+    # Q4/2024 contains a changed consolidated 2023 comparator. Use the
+    # contemporaneous Q4/2023 release and take only the current period here.
+    "vp24": (7, VP_VI, (year_end(2024), year_end(2023)), 1),
+    "vp25h1": (7, VP_VI, (june(2025), year_end(2024)), 2),
+}
+TCB_TABLES = {
+    "tcb21": (4, 5, (year_end(2021),), "triệu VND"),
+    "tcb22": (4, 5, (year_end(2022), june(2022)), "tỷ VND"),
+    "tcb23": (5, 5, (june(2024), year_end(2023)), "tỷ VND"),
+    "tcb24": (5, 5, (year_end(2024), june(2024)), "tỷ VND"),
+    "tcb25": (5, 6, (year_end(2025), june(2025)), "tỷ VND"),
+}
+VIB_TABLES = {
+    "vib21": ((5, 6), (year_end(2021), june(2021))),
+    "vib22": ((5, 6), (year_end(2022), june(2022))),
+    "vib23": ((6, 7), (june(2024), year_end(2023))),
+    "vib24cmp": ((5, 6), (june(2025), year_end(2024))),
+    "vib25": ((5, 6), (year_end(2025), june(2025))),
 }
 
 
+def read_pages(blob, page_numbers):
+    pdf = PdfReader(BytesIO(blob))
+    return {n: pdf.pages[n - 1].extract_text(extraction_mode="layout") for n in page_numbers}
+
+
+def require_periods(key, page, periods):
+    content = normalized(page)
+    for period in periods:
+        year, month, day = period.split("-")
+        month_en = {"06": "Jun", "09": "Sep", "12": "Dec"}[month]
+        variants = (f"{day}/{month}/{year}", f"{day} {month_en} {year}")
+        if not any(normalized(date) in content for date in variants):
+            raise ValueError(f"{key}: expected report column for {period}")
+
+
 def vpbank(key, blob, sha):
-    number, labels = VP_TABLES[key]
-    page = PdfReader(BytesIO(blob)).pages[number - 1].extract_text(extraction_mode="layout")
-    dates = ("30/09/2026", "30/06/2026") if key == "vpq3" else ("30 Jun 2026", "31 Dec 2025")
-    if not all(normalized(date) in normalized(page) for date in dates):
-        raise ValueError(f"{key}: expected table periods missing")
-    values = [table_value(page, label, i == 6) for i, label in enumerate(labels)]
-    periods = (PERIODS[3], PERIODS[2]) if key == "vpq3" else (PERIODS[2], PERIODS[1])
+    number, labels, periods, take = VP_TABLES[key]
+    page = read_pages(blob, (number,))[number]
+    require_periods(key, page, periods)
+    values = [table_value(page, label) for label in labels]
     for i, (total, credit, ccr, op, market, capital, car) in enumerate(zip(*values, strict=True)):
-        yield record(key, sha, "VPBank", periods[i // 2], (SEPARATE, CONSOLIDATED)[i % 2],
-                     str(number), car, capital, total, (credit, ccr, op, market))
+        if i // 2 < take:
+            yield record(key, sha, "VPBank", periods[i // 2], (SEPARATE, CONSOLIDATED)[i % 2],
+                         str(number), car, capital, total, (credit, ccr, op, market))
+
+
+def techcombank(key, blob, sha):
+    capital_page, ratio_page, periods, unit = TCB_TABLES[key]
+    pages = read_pages(blob, {capital_page, ratio_page})
+    count = 2 * len(periods)
+    page = pages[ratio_page]
+    require_periods(key, page, periods)
+    capital = table_value(pages[capital_page], "Capital", count)
+    metrics = [table_value(page, prefix, count, prefix=True) for prefix in
+               ("A Credit risk weighted assets", "B Counterparty",
+                "C Capital requirement for", "D Capital requirement for",
+                "E Total risk-weighted assets", "G CAR")]
+    scale = D(1000) if unit == "triệu VND" else D(1)
+    page_range = str(ratio_page) if capital_page == ratio_page else f"{capital_page}–{ratio_page}"
+    for i, (funds, credit, ccr, op, market, total, car) in enumerate(zip(capital, *metrics, strict=True)):
+        parts = (credit / scale, ccr / scale, op * D("12.5") / scale, market * D("12.5") / scale)
+        yield record(key, sha, "Techcombank", periods[i // 2], (SEPARATE, CONSOLIDATED)[i % 2],
+                     page_range, car, funds / scale, total / scale, parts, unit=unit,
+                     tolerance=D(14) / scale)
+
+
+def vib_history(key, blob, sha):
+    numbers, periods = VIB_TABLES[key]
+    pages = read_pages(blob, numbers)
+    table = "\n".join(pages.values())
+    require_periods(key, table, periods)
+    vi = key == "vib25"
+    scopes = re.split(r"^\s*(?:Báo cáo riêng lẻ|Single)(?:\s+-\s+-)?\s*$", table, maxsplit=1, flags=re.M)
+    if len(scopes) != 2:
+        raise ValueError(f"{key}: could not identify both reporting scopes")
+    labels = ("Vốn tự có", "Tổng tài sản có rủi ro", "Tổng tài sản có rủi ro tín dụng",
+              "Tổng tài sản có rủi ro tín dụng đối tác", "Vốn yêu cầu cho rủi ro hoạt động",
+              "Vốn yêu cầu cho rủi ro thị trường", "Tỷ lệ an toàn vốn") if vi else (
+              "Available capital", "Total risk-weighted assets", "Credit risk weighted assets",
+              "Counterparty credit risk weighted assets", "Capital requirement for operational risk",
+              "Capital requirement for market risk", "CAR")
+    for text, scope in zip(scopes, (CONSOLIDATED, SEPARATE), strict=True):
+        values = [table_value(text, label, 2) for label in labels]
+        for period, (capital, total, credit, ccr, op, market, car) in zip(periods, zip(*values, strict=True), strict=True):
+            # The later report rounds the 2025 H1 comparator to whole billions.
+            if key == "vib25" and period == june(2025):
+                continue
+            page_range = str(numbers[0]) if scope == CONSOLIDATED else f"{numbers[0]}–{numbers[1]}"
+            exception = key == "vib21" and period == year_end(2021) and scope == SEPARATE
+            yield record(key, sha, "VIB", period, scope, page_range, car, capital, total,
+                         (credit, ccr, op * D("12.5"), market * D("12.5")), tolerance=D(14),
+                         known_gap=D("-488.0") if exception else None,
+                         known_car=(D("11.72"), D("11.70")) if exception else None)
 
 
 def million(value):
@@ -162,6 +302,14 @@ def from_scan(key, sha):
             bank, page, periods = "VietinBank", "43", PERIODS
             figures = ((CONSOLIDATED, ("9.54", "9.91", "10.10", "9.99")),
                        (SEPARATE, ("9.49", "9.87", "10.13", "9.98")))
+        elif key == "ctgpro23":
+            # Use the March 2025 update for the overlapping 2022 observation.
+            bank, page, periods = "VietinBank", "48", (year_end(2021), june(2023))
+            figures = ((CONSOLIDATED, ("9.14", "8.94")), (SEPARATE, ("8.98", "8.86")))
+        elif key == "ctgpro25":
+            # Use the November 2026 update for the overlapping 2024 observation.
+            bank, page, periods = "VietinBank", "46", (year_end(2022), year_end(2023))
+            figures = ((CONSOLIDATED, ("8.99", "9.31")), (SEPARATE, ("8.91", "9.28")))
         else:
             bank, page, periods = "Techcombank", "11", PERIODS[:3]
             figures = ((CONSOLIDATED, ("15.40", "14.61", "14.95")),
@@ -177,7 +325,14 @@ def collect(cache):
     for key in URLS:
         blob = fetch(key, cache)
         sha = hashlib.sha256(blob).hexdigest()
-        rows = vpbank(key, blob, sha) if key in VP_TABLES else from_scan(key, sha)
+        if key in VP_TABLES:
+            rows = vpbank(key, blob, sha)
+        elif key in TCB_TABLES:
+            rows = techcombank(key, blob, sha)
+        elif key in VIB_TABLES:
+            rows = vib_history(key, blob, sha)
+        else:
+            rows = from_scan(key, sha)
         for row in rows:
             identity = tuple(row[field] for field in ("bank", "period", "scope", "framework"))
             prior = records.get(identity)
@@ -202,7 +357,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     Path(handle.name).replace(args.output)
-    checked = sum(row["check"] != "ratio_only" for row in rows)
+    checked = sum(row["check"].startswith("matched") for row in rows)
     print(f"{len(rows)} observations, {checked} reconciled, {len(URLS)} source PDFs")
 
 

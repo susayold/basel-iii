@@ -45,25 +45,27 @@
 
     <section class="wrap section" id="du-lieu" aria-labelledby="data-title">
       <header class="section-heading">
-        <div><p class="eyebrow">CÔNG BỐ NGÂN HÀNG</p><h2 id="data-title">Dữ liệu an toàn vốn</h2><p>So sánh CAR theo kỳ, thông tư và phạm vi báo cáo. Mở công bố gốc để tra số liệu theo trang.</p></div>
+        <div><p class="eyebrow">CÔNG BỐ NGÂN HÀNG</p><h2 id="data-title">Dữ liệu an toàn vốn</h2><p>Theo dõi CAR, vốn tự có và RWA từ 2021–2025. Dùng bộ lọc để xem thêm các kỳ giữa năm và dữ liệu 2026.</p></div>
         <a class="button quiet" href="bank-disclosures.csv" download>Tải dữ liệu CSV</a>
       </header>
       <div class="data-panel panel">
         <div class="filters">
+          <label>Kỳ báo cáo <select id="window"><option value="annual">Cuối năm 2021–2025</option><option value="recent">Năm 2026</option><option value="all">Tất cả kỳ</option></select></label>
           <label>Phạm vi <select id="scope"><option value="consolidated">Hợp nhất</option><option value="separate">Riêng lẻ</option></select></label>
           <label>Khung báo cáo <select id="framework"><option value="all">Tất cả</option><option value="TT41">Thông tư 41</option><option value="TT14">Thông tư 14</option></select></label>
           <label>Ngân hàng <select id="bank"><option value="all">Tất cả</option></select></label>
         </div>
         <div class="data-grid">
           <div class="data-graph">
-            <div class="panel-title"><h3>CAR theo kỳ báo cáo</h3><span>%</span></div>
+            <div class="panel-title"><h3 id="trend-title">CAR theo kỳ báo cáo</h3><span id="trend-unit">%</span></div>
+            <label class="metric-choice">Chỉ tiêu <select id="metric"><option value="published_car_pct">CAR</option><option value="own_funds_vnd_bn">Vốn tự có</option><option value="total_rwa_vnd_bn">Tổng RWA</option><option value="credit_rwa_vnd_bn">RWA tín dụng</option></select></label>
             <div id="bank-plot"></div><div id="bank-legend" class="legend"></div>
           </div>
           <div class="breakdown">
             <div class="panel-title"><h3>Cơ cấu RWA</h3><span>tỷ VND</span></div>
             <label for="observation">Quan sát có đủ số liệu</label>
             <select id="observation"></select>
-            <div id="composition" aria-live="polite"></div>
+            <div id="composition" aria-live="polite"></div><div id="historical-bridge" class="historical-bridge" aria-live="polite"></div>
           </div>
         </div>
         <div id="audit" class="audit" aria-live="polite"></div>
@@ -71,7 +73,8 @@
           <table><thead><tr><th scope="col">Ngân hàng</th><th scope="col">Kỳ</th><th scope="col">Khung</th><th scope="col">CAR</th><th scope="col">Vốn tự có (tỷ VND)</th><th scope="col">Tổng RWA (tỷ VND)</th><th scope="col">Nguồn</th></tr></thead><tbody id="disclosure-rows"></tbody></table>
         </div>
       </div>
-      <p class="note">Các tổ hợp có CAR nhưng thiếu chi tiết vốn hoặc cấu phần RWA được giữ trong chuỗi thời gian. Ký hiệu * đánh dấu RWA tính từ các cấu phần được công bố. Ký hiệu † đánh dấu chênh lệch giữa tổng công bố và tổng cấu phần. TT41 và TT14 dùng các quy tắc riêng.</p>
+      <div class="coverage panel"><h3>Độ phủ dữ liệu cuối năm</h3><p class="note">Theo phạm vi và khung báo cáo đang chọn. Chọn một ô để xem hồ sơ ngân hàng và kỳ tương ứng.</p><div class="table-scroll" id="coverage" tabindex="0" role="region" aria-label="Độ phủ dữ liệu qua năm"></div></div>
+      <p class="note">Các tổ hợp có CAR nhưng thiếu chi tiết vốn hoặc cấu phần RWA được giữ trong chuỗi thời gian. Ký hiệu * đánh dấu RWA tính từ các cấu phần được công bố. Ký hiệu † đánh dấu chênh lệch giữa tổng công bố và tổng cấu phần. Ký hiệu ‡ đánh dấu CAR tái tính chênh với công bố. TT41 và TT14 dùng các quy tắc riêng. Chuỗi VPBank dùng 17,07% CAR hợp nhất từ báo cáo gốc Q4/2023. Báo cáo Q4/2024 trình bày lại kỳ này ở mức 17,17%.</p>
     </section>
 
     <section class="section sim-section" id="mo-phong" aria-labelledby="sim-title">
@@ -100,7 +103,7 @@
     <section class="wrap section" id="phuong-phap" aria-labelledby="method-title">
       <header class="section-heading"><div><p class="eyebrow">PHƯƠNG PHÁP</p><h2 id="method-title">Từ dữ liệu đến quyết định</h2><p>Hai luồng phân tích dùng chung công thức CAR và phục vụ hai câu hỏi khác nhau.</p></div></header>
       <div class="method-grid">
-        <article class="panel method"><h3>Đối chiếu công bố</h3><p>Tải PDF từ ngân hàng, trích bảng hoặc kiểm trang scan. Chuẩn hóa về tỷ VND, giữ phạm vi và thông tư gốc, rồi tái tính CAR theo mức làm tròn của báo cáo.</p><p>Vốn yêu cầu thị trường và hoạt động được nhân 12,5 để về đơn vị RWA khi nguồn trình bày dưới dạng yêu cầu vốn.</p></article>
+        <article class="panel method"><h3>Đối chiếu công bố</h3><p>Tải PDF từ ngân hàng, trích bảng hoặc kiểm trang scan. Chuẩn hóa về tỷ VND, giữ phạm vi và thông tư gốc, rồi tái tính CAR theo mức làm tròn của báo cáo. Quan sát cuối năm được lấy từ công bố đúng kỳ hoặc cột đối chiếu có ghi rõ ngày.</p><p>Vốn yêu cầu thị trường và hoạt động được nhân 12,5 để về đơn vị RWA khi nguồn trình bày dưới dạng yêu cầu vốn.</p></article>
         <article class="panel method"><h3>Tính RWA theo hợp đồng</h3><p>Engine Python tính mức độ phơi nhiễm và trọng số rủi ro của một số nhóm SME, bán lẻ, doanh nghiệp và vay mua nhà. Giữ CCR, RWA thị trường và hoạt động làm giả định khi chạy kịch bản.</p><p>Phạm vi phục vụ học tập gồm một phần phương pháp tiêu chuẩn TT14. Danh mục giả lập độc lập với các ngân hàng trong dữ liệu.</p></article>
       </div>
       <div class="formula"><span>Tỷ lệ an toàn vốn</span><strong>CAR = Vốn tự có / Tổng RWA × 100%</strong><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/14-nhnn.pdf" target="_blank" rel="noopener">Đọc Thông tư 14</a></div>

@@ -155,3 +155,17 @@ footer { border-top: 1px solid var(--line); }
   .footer-content { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.metric-choice { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; color: var(--muted); font-size: .875rem; }
+.metric-choice select { min-height: 33px; }
+.historical-bridge { border-top: 1px solid var(--line); margin-top: 13px; padding-top: 12px; font-size: .84rem; }
+.historical-bridge h4 { margin: 0; font-size: .89rem; }
+.historical-bridge dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 7px 0 0; }
+.historical-bridge dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coverage { margin-top: 15px; }
+.coverage h3 { margin: 14px 15px 0; }
+.coverage p { margin: 4px 15px 10px; }
+.coverage button { border: 1px solid #c0d4c6; color: var(--green); background: #eaf4e9; border-radius: 4px; padding: 2px 7px; font: 600 .8rem var(--sans); cursor: pointer; white-space: nowrap; }
+.coverage button[data-kind="ratio"] { background: #f4eddf; border-color: #dfc9aa; color: #71491f; }
+.coverage button:hover { text-decoration: underline; }
+.coverage [aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }

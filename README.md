@@ -6,8 +6,10 @@ Bài lab **Basel / Capital Governance** dùng danh mục ngân hàng giả đị
 
 Website *Basel Việt Nam* trình bày CAR thực tế và cơ cấu RWA theo nguồn, kế hoạch vốn cho một danh mục giả lập, phương pháp và ba bài thực hành.
 
-- Dữ liệu gồm **22 quan sát** từ **6 PDF chính thức** của Techcombank, VietinBank, VIB và VPBank. Có **10 quan sát tái tính được CAR**. Mỗi dòng ghi phạm vi, khung báo cáo, trang PDF và SHA-256. [Dữ liệu CSV](data/bank-disclosures.csv)
-- CAR riêng lẻ VIB ngày 30/06/2026 khớp số công bố. Tổng RWA công bố cao hơn tổng các cấu phần đã quy đổi 267,8715 tỷ VND. Pipeline giữ hai số gốc và đánh dấu chênh lệch. Hai quan sát VietinBank cùng ngày dùng tổng RWA tính từ cấu phần vì bảng công bố trình bày RWA tín dụng và vốn yêu cầu cho hoạt động, thị trường.
+- Chuỗi **2021–2025** có đủ 5 kỳ cuối năm theo TT41 cho **VPBank, Techcombank và VIB**, ở cả cấp hợp nhất và riêng lẻ. Các quan sát giữa năm, công bố mới năm 2026 và chuỗi CAR của VietinBank đủ 5 năm có trong CSV. Mỗi dòng có URL gốc, trang PDF, SHA-256, phạm vi và khung báo cáo. [Dữ liệu CSV](data/bank-disclosures.csv)
+- Website cho đổi chỉ tiêu CAR, vốn tự có và RWA, xem độ phủ theo năm, đọc cơ cấu RWA và lượng hóa ảnh hưởng của vốn/RWA đến CAR khi có hai kỳ cách nhau 12 tháng và cùng khung báo cáo.
+- Hai điểm cần đối chiếu ở VIB riêng lẻ. Cuối 2021, CAR công bố là 11,70%, tái tính 11,72%, tổng RWA công bố thấp hơn tổng cấu phần 488 tỷ VND. Giữa 2026 theo TT14, CAR tái tính khớp, tổng RWA công bố cao hơn tổng cấu phần 267,8715 tỷ VND. Pipeline giữ nguyên số và hiển thị ngoại lệ.
+- VPBank hợp nhất cuối 2023 dùng công bố đúng kỳ với CAR 17,07%. Cột so sánh trong báo cáo Q4/2024 đưa mức 17,17%. VietinBank có CAR đủ 5 năm. Các kỳ cuối năm chưa có cấu phần trong nguồn đã thu thập. Dùng cáo bạch cập nhật 03/2025 cho kỳ 2022 và 11/2026 cho kỳ 2024 do có khác biệt với các bản trước. Hai quan sát VietinBank giữa 2026 dùng tổng RWA tính từ cấu phần.
 - PDF có lớp văn bản được phân tích theo bảng. PDF scan được đọc theo trang và cố định bằng SHA-256. Script yêu cầu đối chiếu lại khi bản scan thay đổi. Nguồn trùng kỳ, phạm vi và khung được kiểm tra giá trị trước khi hợp nhất.
 
 Chạy `python scripts/build_site.py` rồi mở `out/site/index.html`. Bản dựng dùng dữ liệu đã lưu trong repo và chạy offline. Để tải lại các PDF chính thức và tái tạo CSV, cài `pypdf==6.11.0` rồi chạy `python scripts/collect_disclosures.py`.

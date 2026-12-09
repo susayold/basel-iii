@@ -1,0 +1,51 @@
+"""Make the standalone static portfolio site from the committed snapshot and the Basel lab."""
+import argparse
+import csv
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read_csv(path):
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lab", type=Path, default=ROOT / "out")
+    parser.add_argument("--dest", type=Path, default=ROOT / "out/site")
+    parser.add_argument("--reuse-lab", action="store_true", help="Reuse the default synthetic lab outputs")
+    args = parser.parse_args()
+    if not args.reuse_lab:
+        subprocess.run([sys.executable, "-m", "basel", "--out", str(args.lab.resolve())],
+                       cwd=ROOT, check=True)
+    data = ROOT / "data/bank-disclosures.csv"
+    summary = json.loads((args.lab / "summary.json").read_text(encoding="utf-8"))
+    if summary["scope"] != "synthetic case":
+        parser.error("The public demo requires the default synthetic portfolio")
+    payload = {
+        "disclosures": read_csv(data),
+        "summary": summary,
+        "scenarios": read_csv(args.lab / "scenario-grid.csv"),
+    }
+    public = ("index.html", "styles.css", "app.js")
+    args.dest.mkdir(parents=True, exist_ok=True)
+    for name in public:
+        shutil.copyfile(ROOT / "site" / name, args.dest / name)
+    (args.dest / "payload.js").write_text(
+        "globalThis.BASEL = " + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + ";\n",
+        encoding="utf-8",
+    )
+    shutil.copyfile(data, args.dest / data.name)
+    for name in ("capital-lab.html", "scenario-grid.csv", "loan-rwa-after.csv"):
+        shutil.copyfile(args.lab / name, args.dest / name)
+    print(f"Website: {args.dest.resolve() / 'index.html'}")
+
+
+if __name__ == "__main__":
+    main()

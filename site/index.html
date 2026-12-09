@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="payload.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="analysis.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Đến nội dung</a>
@@ -16,7 +17,7 @@
     <div class="wrap navbar">
       <a href="#main" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Basel Việt Nam<small>CAPITAL & RWA LAB</small></span></a>
       <nav aria-label="Điều hướng chính">
-        <a href="#du-lieu">Dữ liệu</a><a href="#mo-phong">Mô phỏng</a><a href="#phuong-phap">Phương pháp</a><a href="#thuc-hanh">Học Basel</a>
+        <a href="#du-lieu">Dữ liệu</a><a href="#phan-tich">Phân tích CAR</a><a href="#mo-phong">Mô phỏng</a><a href="#phuong-phap">Phương pháp</a><a href="#thuc-hanh">Học Basel</a>
       </nav>
       <a href="https://github.com/susayold/basel-iii" class="repo">GitHub</a>
     </div>
@@ -27,7 +28,7 @@
         <p class="eyebrow">PHÂN TÍCH RỦI RO TÍN DỤNG</p>
         <h1 id="title">Từ khoản vay<br>đến <em>an toàn vốn.</em></h1>
         <p class="intro">Đọc dữ liệu CAR từ công bố ngân hàng Việt Nam. Thử xem tăng trưởng tín dụng và giá nhà thay đổi nhu cầu vốn ra sao.</p>
-        <div class="actions"><a class="button primary" href="#du-lieu">Khám phá dữ liệu</a><a class="button quiet" href="#mo-phong">Thử mô phỏng</a></div>
+        <div class="actions"><a class="button primary" href="#phan-tich">Xem phân tích 5 năm</a><a class="button quiet" href="#du-lieu">Khám phá dữ liệu</a></div>
       </div>
       <figure class="hero-chart">
         <figcaption><span>CAR HỢP NHẤT · VPBANK</span><a id="hero-source" href="#du-lieu" aria-label="Nguồn công bố VPBank">Nguồn</a></figcaption>
@@ -75,6 +76,47 @@
       </div>
       <div class="coverage panel"><h3>Độ phủ dữ liệu cuối năm</h3><p class="note">Theo phạm vi và khung báo cáo đang chọn. Chọn một ô để xem hồ sơ ngân hàng và kỳ tương ứng.</p><div class="table-scroll" id="coverage" tabindex="0" role="region" aria-label="Độ phủ dữ liệu qua năm"></div></div>
       <p class="note">Các tổ hợp có CAR nhưng thiếu chi tiết vốn hoặc cấu phần RWA được giữ trong chuỗi thời gian. Ký hiệu * đánh dấu RWA tính từ các cấu phần được công bố. Ký hiệu † đánh dấu chênh lệch giữa tổng công bố và tổng cấu phần. Ký hiệu ‡ đánh dấu CAR tái tính chênh với công bố. TT41 và TT14 dùng các quy tắc riêng. Chuỗi VPBank dùng 17,07% CAR hợp nhất từ báo cáo gốc Q4/2023. Báo cáo Q4/2024 trình bày lại kỳ này ở mức 17,17%.</p>
+    </section>
+
+    <section class="wrap section attribution-section" id="phan-tich" aria-labelledby="attribution-title">
+      <header class="section-heading">
+        <div><p class="eyebrow">DỮ LIỆU CÔNG BỐ · TT41 · 2021–2025</p><h2 id="attribution-title">Vì sao CAR thay đổi?</h2><p>So sánh năm kỳ cuối năm. Tách tác động của vốn tự có và RWA bằng số liệu ngân hàng đã công bố.</p></div>
+        <a class="button quiet" href="car-attribution.csv" download>Tải kết quả CSV</a>
+      </header>
+      <div class="attribution-filters filters">
+        <label>Phạm vi phân tích <select id="attribution-scope"><option value="consolidated">Hợp nhất</option><option value="separate">Riêng lẻ</option></select></label>
+      </div>
+      <div class="attribution-cards" id="attribution-cards" aria-label="Kết luận theo ngân hàng"></div>
+      <div class="panel attribution-panel">
+        <div class="filters analysis-detail">
+          <label>Ngân hàng <select id="attribution-bank"></select></label>
+          <label>Giai đoạn phân tích <select id="attribution-period"></select></label>
+        </div>
+        <div class="analysis-columns">
+          <div class="analysis-chart">
+            <h3>Vốn và RWA đóng góp bao nhiêu?</h3>
+            <div id="attribution-chart" aria-live="polite"></div>
+            <div id="attribution-rwa"></div>
+          </div>
+          <div class="interview">
+            <h3>Cách kể khi phỏng vấn</h3>
+            <div id="interview-case" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Phân rã CAR theo từng năm">
+          <table class="attribution-table">
+            <caption>Phân rã CAR theo từng năm và cả giai đoạn</caption>
+            <thead><tr><th scope="col">Giai đoạn</th><th scope="col">CAR công bố</th><th scope="col">Vốn (bp)</th><th scope="col">RWA (bp)</th><th scope="col">Ròng tái tính (bp)</th><th scope="col">Nguồn hai kỳ</th></tr></thead>
+            <tbody id="attribution-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <details class="attribution-method">
+        <summary>Cách tính và giới hạn khi diễn giải</summary>
+        <p>Hiệu ứng vốn = (vốn cuối kỳ − vốn đầu kỳ) / RWA đầu kỳ × 10.000. Sau đó giữ vốn cuối kỳ và đổi RWA để tính hiệu ứng RWA. Hai hiệu ứng cộng lại bằng thay đổi CAR tái tính theo điểm cơ bản (bp). 100 bp bằng 1 điểm phần trăm.</p>
+        <p>Hiệu ứng từng phần phụ thuộc thứ tự tính. So sánh 2021–2025 lấy trực tiếp hai đầu kỳ. CAR công bố có thể chênh với CAR tái tính do làm tròn hoặc do chênh lệch giữa các số công bố. Muốn phân biệt RWA tăng do mở rộng dư nợ hay đổi trọng số cần thêm dữ liệu danh mục theo kỳ.</p>
+        <p>Dấu * trên hàng phân rã báo có ngoại lệ nguồn. Báo cáo CAR đúng kỳ VietinBank ghi tỷ lệ hợp nhất 8,98% ở 2022 và 9,89% ở 2025. Các bản cáo bạch cập nhật ghi lần lượt 8,99% và 9,91%. Cầu nối dùng vốn, RWA và CAR từ cùng báo cáo đúng kỳ.</p>
+      </details>
     </section>
 
     <section class="section sim-section" id="mo-phong" aria-labelledby="sim-title">

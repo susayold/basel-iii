@@ -169,3 +169,62 @@ footer { border-top: 1px solid var(--line); }
 .coverage button[data-kind="ratio"] { background: #f4eddf; border-color: #dfc9aa; color: #71491f; }
 .coverage button:hover { text-decoration: underline; }
 .coverage [aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+
+.attribution-section { border-top: 1px solid var(--line); }
+.attribution-filters { border: 0; padding: 0; margin-bottom: 12px; }
+.attribution-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; margin-bottom: 15px; }
+.attribution-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 15px;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.attribution-card:hover { border-color: var(--green); }
+.attribution-card[aria-pressed="true"] { background: #eaf2e6; border-color: var(--green); }
+.card-bank { font-weight: 750; font-size: .94rem; }
+.attribution-card strong { font: 500 clamp(1.8rem, 4vw, 2.65rem)/1.08 var(--serif); color: var(--green); }
+.card-ratio { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.card-takeaway { margin-top: 5px; font-size: .85rem; line-height: 1.4; }
+.analysis-columns { display: grid; grid-template-columns: 1.1fr 1fr; border-bottom: 1px solid var(--line); }
+.analysis-chart, .interview { min-width: 0; padding: 18px; }
+.interview { background: #eff3e9; border-left: 1px solid var(--line); }
+.interview blockquote { margin: 13px 0 0; padding-left: 13px; border-left: 3px solid #6c9983; }
+.interview p { line-height: 1.55; }
+.coverage-message { padding: 12px 0; color: var(--muted); }
+.effect-row { margin-top: 9px; }
+.effect-caption, .effect-scale { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.effect-caption { font-size: .88rem; margin-bottom: 3px; }
+.effect-track { height: 9px; background: #e0e7dc; border-radius: 3px; position: relative; }
+.effect-track::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: 50%; border-left: 1px solid var(--ink); }
+.effect-bar { position: absolute; top: 0; height: 100%; border-radius: 2px; }
+.effect-bar.funds { background: #277960; }
+.effect-bar.risk { background: #a35c28; }
+.effect-bar.net { background: #354c94; }
+.effect-scale { color: var(--muted); font-size: .75rem; margin-top: 4px; }
+.attribution-parts { margin: 11px 0 0; }
+.attribution-parts summary { font-size: .86rem; padding: 8px 10px; }
+.attribution-parts dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 0; padding: 0 10px 8px; font-size: .84rem; }
+.attribution-parts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.attribution-table caption { text-align: left; padding: 10px 14px; font-weight: 700; }
+.attribution-table button { color: var(--green); cursor: pointer; text-decoration: underline; text-underline-offset: .17em; padding: 2px; border: 0; background: none; font: inherit; font-weight: 650; }
+.attribution-table .active-comparison { background: #f0f4eb; }
+.attribution-method { margin-top: 12px; }
+@media (max-width: 760px) {
+  .attribution-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .navbar nav { flex-wrap: wrap; justify-content: flex-start; column-gap: 16px; }
+  .analysis-columns { grid-template-columns: 1fr; }
+  .interview { border-left: 0; border-top: 1px solid var(--line); }
+  .analysis-chart, .interview { padding: 14px; }
+}
+.case-evidence { margin-top: 10px; font-size: .86rem; }

@@ -32,6 +32,11 @@ TITLES = {
 }
 # Selected archival tables, including the comparator column where useful.
 URLS.update({
+    "ctgye21": "https://investor.vietinbank.vn/documents/20126/206875/Vietinbank%2BBC%2B31.12.2021.pdf/d4dca60c-a423-1ade-feb6-f89bbd20bc4b?t=1762573586355",
+    "ctgye22": "https://investor.vietinbank.vn/documents/20126/206875/BC%2BCBTT%2BTLATV%2B2022.pdf/b21de080-d291-704a-c13a-14731c91e9e2?t=1762573602600",
+    "ctgye23": "https://investor.vietinbank.vn/documents/20126/206875/BC%2BCong%2Bbo%2BTLATV%2B2023_Final.pdf/3ffdb363-4a1c-3995-3b48-ea8e7ed939d9?t=1762573636659",
+    "ctgye24": "https://investor.vietinbank.vn/documents/20126/206875/Bao%2Bcao%2BCBTT%2BTLATV%2B31.12.2024.pdf/090e5691-92e1-1bd9-6416-b8cb09f69144?t=1762573641686",
+    "ctgye25": "https://investor.vietinbank.vn/documents/20126/0/CBTT+ty+le+an+toan+von+31.12.2025.pdf/40bc76b5-2005-b371-2e46-18ae3e0d941d?t=1778467033969",
     "vp22": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2022/car-disclosures-report-q4-2022.pdf",
     "vp23": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2023/cong-bo-thong-tin-ty-le-an-toan-von-q4-2023.pdf",
     "vp24": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2024/cong-bo-thong-tin-ty-le-an-toan-von-q4-2024.pdf",
@@ -45,12 +50,16 @@ URLS.update({
     "vib22": "https://www.vib.com.vn/wps/wcm/connect/a2bc53bc-1733-475f-827c-3cb719ba2475/VIB%2BPillar%2B3%2BReport.Final_EN%2B31.12.2022.pdf?CVID=oAAf4hm&MOD=AJPERES",
     "vib23": "https://www.vib.com.vn/wps/wcm/connect/8370c71c-7d8c-4bcf-b755-aadfcd05fc6a/VIB%20Pillar%203%20Report.Final_EN%2030.06.2024.pdf?CVID=pgsxDGn&MOD=AJPERES",
     "ctgpro23": "https://owa.hnx.vn/ftp/cims/2023/10_W4/000000013088156_1._BCB_CTG123018_compressed.pdf",
-    "ctgpro25": "https://www.vbse.vn/wp-content/uploads/2025/03/2.-CTG_Ban-thong-tin-cap-nhat-Ban-cao-bach.pdf",
     "vib25": "https://www.vib.com.vn/storage/file/301026-d79ceeba-9f4b-436f-8555-12d165eb1f0f.pdf?fileName=VIB+Pillar+3+Report.Final_VN+31.12.2025.pdf",
     "vib24cmp": "https://www.vib.com.vn/wps/wcm/connect/ebaa8426-2167-49dc-a88f-d425dfe48758/VIB%2BPillar%2B3%2BReport.Final_EN%2B30.06.2026.pdf?CVID=pL4wXiC&MOD=AJPERES"
 }
 )
 TITLES.update({
+    "ctgye21": "VietinBank · Công bố CAR 31/12/2021",
+    "ctgye22": "VietinBank · Công bố CAR 31/12/2022",
+    "ctgye23": "VietinBank · Công bố CAR 31/12/2023",
+    "ctgye24": "VietinBank · Công bố CAR 31/12/2024",
+    "ctgye25": "VietinBank · Công bố CAR 31/12/2025",
     "vp22": "VPBank · Công bố CAR Q4/2022",
     "vp23": "VPBank · Công bố CAR Q4/2023",
     "vp24": "VPBank · Công bố CAR Q4/2024",
@@ -65,17 +74,20 @@ TITLES.update({
     "vib23": "VIB · Công bố CAR 30/06/2024",
     "vib24cmp": "VIB · Bảng CAR 30/06/2025 và 31/12/2024",
     "ctgpro23": "VietinBank · Cáo bạch niêm yết CTG123018 trên HNX",
-    "ctgpro25": "VietinBank · Bản cập nhật cáo bạch trái phiếu, 03/2025",
     "vib25": "VIB · Công bố CAR 31/12/2025 theo TT41",
 })
 
 # Figures transcribed from scanned pages. A changed PDF requires a fresh visual review.
 SCAN_SHA = {
+    "ctgye21": "0f02b9624325660c6bc9e9508a88746534aa33429bd922905debbfa349f0bba0",
+    "ctgye22": "451a6ad340d08684e51d57a16899ef7e0ac08c1e1c719726c4ce9798437c3cc4",
+    "ctgye23": "5a373c340ffab85544506bde640e262ed9210ff9bbf4fa43af976094979f965d",
+    "ctgye24": "cd45feb5fdd3629172e48f69630bd49fd7f7ed605500da45436374859ee27a80",
+    "ctgye25": "d22ca5ab98cced78ea93da634aa2b039299c6852d230c172d020cdc9613b972f",
     "vibh1": "13884188fe083174147f11c8e6fd20aac26177ac16713ed28fc99f44bc87159c",
     "ctgh1": "c494b4ca48924f602e1f804687c53611de25f0ad69536c64a62457fb18c5872b",
     "ctgpro": "c4607a588d5f713e53a2aba2663d329810010148f50c3ea7d7302844f4217ab9",
     "ctgpro23": "a7dc089e64f029b44135ae8671f36ee833272d3757d17847cb770d4f9df7349a",
-    "ctgpro25": "f49b6250af568689e2fc1cbba4056a6d3d6e1fc4d75d0b18a6abad4637ea2465",
     "tcb": "d9085471852881f9393c9bb8e1484badf731f40d698ac5a72fb638fadc8e8061",
 }
 PERIODS = ("2024-12-31", "2025-12-31", "2026-06-30", "2026-09-30")
@@ -272,6 +284,51 @@ def million(value):
     return D(value) / 1000
 
 
+# Signed CAR disclosures take precedence over bond prospectus comparators.
+# PDF column order is separate then consolidated. Sum in millions before
+# converting to billions, including the 12.5 factor for capital charges.
+CTG_DETAILS = {
+    "ctgye21": ("2021-12-31", "4–5", (
+        ("8.98", 125897546, 1284748758, 4727388, 7703151, 1358909, None),
+        ("9.14", 130296397, 1303010464, 4727388, 7809539, 1581087, None),
+    )),
+    "ctgye22": ("2022-12-31", "4–5", (
+        ("8.90", 141729466, 1468353383, 6422125, 8919352, 439309, None),
+        ("8.98", 145073907, 1486797912, 6422125, 9101836, 618308, None),
+    )),
+    "ctgye23": ("2023-12-31", "4", (
+        ("9.28", 166270784, 1646855113, 5552054, 10335716, 821522, 1791872645),
+        ("9.31", 169574027, 1669053861, 5552054, 10531107, 1172120, 1820896248),
+    )),
+    "ctgye24": ("2024-12-31", "4", (
+        ("9.49", 194587634, 1883737904, 9121798, 11959190, 570675, None),
+        ("9.54", 198343450, 1907732457, 9121798, 12164002, 826809, None),
+    )),
+    "ctgye25": ("2025-12-31", "4", (
+        ("9.86", 231627630, 2175262205, 7172451, 13076615, 334717, None),
+        ("9.89", 236195285, 2208014110, 7172451, 13330486, 473301, None),
+    )),
+    "ctgh1": ("2026-06-30", "4–5", (
+        ("10.13", 254458836, 2326694607, 4742254, 13912091, 512510, None),
+        ("10.10", 257862304, 2360055516, 4742254, 14168430, 846779, None),
+    )),
+}
+
+
+def ctg_detail(key, sha):
+    period, pages, figures = CTG_DETAILS[key]
+    for scope, (car, capital, credit, ccr, op, market, total) in zip(
+        (SEPARATE, CONSOLIDATED), figures, strict=True
+    ):
+        parts = (million(credit), million(ccr), million(op) * D("12.5"), million(market) * D("12.5"))
+        yield record(
+            key, sha, "VietinBank", period, scope, pages, D(car), million(capital),
+            total=million(total) if total is not None else None, parts=parts,
+            unit="triệu VND", method="verified_scan",
+            kind="published" if total is not None else "derived", tolerance=D(".014"),
+        )
+
+
 def from_scan(key, sha):
     if sha != SCAN_SHA[key]:
         raise ValueError(f"{key}: scanned PDF changed, review and update page transcription first")
@@ -287,29 +344,16 @@ def from_scan(key, sha):
                          framework="TT14", unit="triệu VND", method="verified_scan",
                          car_digits=1, tolerance=D(".014"),
                          known_gap=D("267.8715") if scope == SEPARATE else None)
-    elif key == "ctgh1":
-        figures = (
-            (SEPARATE, "10.13", 254458836, 2326694607, 13912091, 512510),
-            (CONSOLIDATED, "10.10", 257862304, 2360055516, 14168430, 846779),
-        )
-        for scope, car, capital, credit, op, market in figures:
-            yield record(key, sha, "VietinBank", PERIODS[2], scope, "4–5", D(car), million(capital),
-                         parts=(million(credit), million(4742254),
-                                million(op) * D("12.5"), million(market) * D("12.5")),
-                         unit="triệu VND", method="verified_scan", kind="derived")
+    elif key in CTG_DETAILS:
+        yield from ctg_detail(key, sha)
     else:
         if key == "ctgpro":
-            bank, page, periods = "VietinBank", "43", PERIODS
-            figures = ((CONSOLIDATED, ("9.54", "9.91", "10.10", "9.99")),
-                       (SEPARATE, ("9.49", "9.87", "10.13", "9.98")))
+            bank, page, periods = "VietinBank", "43", PERIODS[2:]
+            figures = ((CONSOLIDATED, ("10.10", "9.99")),
+                       (SEPARATE, ("10.13", "9.98")))
         elif key == "ctgpro23":
-            # Use the March 2025 update for the overlapping 2022 observation.
-            bank, page, periods = "VietinBank", "48", (year_end(2021), june(2023))
-            figures = ((CONSOLIDATED, ("9.14", "8.94")), (SEPARATE, ("8.98", "8.86")))
-        elif key == "ctgpro25":
-            # Use the November 2026 update for the overlapping 2024 observation.
-            bank, page, periods = "VietinBank", "46", (year_end(2022), year_end(2023))
-            figures = ((CONSOLIDATED, ("8.99", "9.31")), (SEPARATE, ("8.91", "9.28")))
+            bank, page, periods = "VietinBank", "48", (june(2023),)
+            figures = ((CONSOLIDATED, ("8.94",)), (SEPARATE, ("8.86",)))
         else:
             bank, page, periods = "Techcombank", "11", PERIODS[:3]
             figures = ((CONSOLIDATED, ("15.40", "14.61", "14.95")),

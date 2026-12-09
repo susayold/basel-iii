@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from analyze_car import annual_attribution
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -28,20 +30,27 @@ def main():
     summary = json.loads((args.lab / "summary.json").read_text(encoding="utf-8"))
     if summary["scope"] != "synthetic case":
         parser.error("The public demo requires the default synthetic portfolio")
+    disclosures = read_csv(data)
+    attribution = annual_attribution(disclosures)
     payload = {
-        "disclosures": read_csv(data),
+        "disclosures": disclosures,
+        "attribution": attribution,
         "summary": summary,
         "scenarios": read_csv(args.lab / "scenario-grid.csv"),
     }
-    public = ("index.html", "styles.css", "app.js")
+    public = ("index.html", "styles.css", "app.js", "analysis.js")
     args.dest.mkdir(parents=True, exist_ok=True)
     for name in public:
         shutil.copyfile(ROOT / "site" / name, args.dest / name)
     (args.dest / "payload.js").write_text(
-        "globalThis.BASEL = " + json.dumps(payload, ensure_ascii=False).replace("<", r"\u003c") + ";\n",
+        "globalThis.BASEL = " + json.dumps(payload, ensure_ascii=False, default=str).replace("<", r"\u003c") + ";\n",
         encoding="utf-8",
     )
     shutil.copyfile(data, args.dest / data.name)
+    with (args.dest / "car-attribution.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(attribution[0]))
+        writer.writeheader()
+        writer.writerows(attribution)
     for name in ("capital-lab.html", "scenario-grid.csv", "loan-rwa-after.csv"):
         shutil.copyfile(args.lab / name, args.dest / name)
     print(f"Website: {args.dest.resolve() / 'index.html'}")

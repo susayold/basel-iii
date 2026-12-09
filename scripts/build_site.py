@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from analyze_car import annual_attribution
+from analyze_car import annual_attribution, annual_disclosures
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -15,6 +15,13 @@ ROOT = Path(__file__).resolve().parents[1]
 def read_csv(path):
     with path.open(encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def write_csv(path, rows):
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
@@ -47,10 +54,8 @@ def main():
         encoding="utf-8",
     )
     shutil.copyfile(data, args.dest / data.name)
-    with (args.dest / "car-attribution.csv").open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(attribution[0]))
-        writer.writeheader()
-        writer.writerows(attribution)
+    write_csv(args.dest / "car-attribution.csv", attribution)
+    write_csv(args.dest / "annual-bank-disclosures.csv", annual_disclosures(disclosures))
     for name in ("capital-lab.html", "scenario-grid.csv", "loan-rwa-after.csv"):
         shutil.copyfile(args.lab / name, args.dest / name)
     print(f"Website: {args.dest.resolve() / 'index.html'}")

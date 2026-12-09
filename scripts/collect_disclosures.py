@@ -32,6 +32,7 @@ TITLES = {
 }
 # Selected archival tables, including the comparator column where useful.
 URLS.update({
+    "vp21": "https://www.vpbank.com.vn/-/media/vpbank-latest/5nha-dau-tu/cong-bo-thong-tin-ty-le-an-toan-von/nam-2021/car-disclosure-report-q4-2021.pdf",
     "ctgye21": "https://investor.vietinbank.vn/documents/20126/206875/Vietinbank%2BBC%2B31.12.2021.pdf/d4dca60c-a423-1ade-feb6-f89bbd20bc4b?t=1762573586355",
     "ctgye22": "https://investor.vietinbank.vn/documents/20126/206875/BC%2BCBTT%2BTLATV%2B2022.pdf/b21de080-d291-704a-c13a-14731c91e9e2?t=1762573602600",
     "ctgye23": "https://investor.vietinbank.vn/documents/20126/206875/BC%2BCong%2Bbo%2BTLATV%2B2023_Final.pdf/3ffdb363-4a1c-3995-3b48-ea8e7ed939d9?t=1762573636659",
@@ -55,6 +56,7 @@ URLS.update({
 }
 )
 TITLES.update({
+    "vp21": "VPBank · Công bố CAR Q4/2021",
     "ctgye21": "VietinBank · Công bố CAR 31/12/2021",
     "ctgye22": "VietinBank · Công bố CAR 31/12/2022",
     "ctgye23": "VietinBank · Công bố CAR 31/12/2023",
@@ -182,6 +184,7 @@ VP_EN = ("A Total Risk Weighted Assets", "Credit risk weighted assets",
 VP_TABLES = {
     "vpq3": (6, VP_VI, (PERIODS[3], PERIODS[2]), 2),
     "vpq2": (7, VP_EN, (PERIODS[2], PERIODS[1]), 2),
+    "vp21": (7, VP_EN, (year_end(2021), year_end(2020)), 1),
     "vp22": (7, VP_EN, (year_end(2022), year_end(2021)), 2),
     "vp23": (7, VP_VI, (year_end(2023), year_end(2022)), 2),
     # Q4/2024 contains a changed consolidated 2023 comparator. Use the

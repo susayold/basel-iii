@@ -81,7 +81,7 @@
     <section class="wrap section attribution-section" id="phan-tich" aria-labelledby="attribution-title">
       <header class="section-heading">
         <div><p class="eyebrow">DỮ LIỆU CÔNG BỐ · TT41 · 2021–2025</p><h2 id="attribution-title">Vì sao CAR thay đổi?</h2><p>So sánh năm kỳ cuối năm. Tách tác động của vốn tự có và RWA bằng số liệu ngân hàng đã công bố.</p></div>
-        <a class="button quiet" href="car-attribution.csv" download>Tải kết quả CSV</a>
+        <a class="button quiet" href="#nguon-5-nam">Xem nguồn 5 năm</a>
       </header>
       <div class="attribution-filters filters">
         <label>Phạm vi phân tích <select id="attribution-scope"><option value="consolidated">Hợp nhất</option><option value="separate">Riêng lẻ</option></select></label>
@@ -92,6 +92,19 @@
           <label>Ngân hàng <select id="attribution-bank"></select></label>
           <label>Giai đoạn phân tích <select id="attribution-period"></select></label>
         </div>
+        <section class="annual-source-panel" id="nguon-5-nam" aria-labelledby="annual-source-title">
+          <header class="annual-source-heading">
+            <div><h3 id="annual-source-title">Dữ liệu gốc 2021–2025</h3><p id="annual-source-summary" class="note" aria-live="polite"></p></div>
+            <a class="button quiet" href="annual-bank-disclosures.csv" download>Tải CSV 5 năm</a>
+          </header>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Dữ liệu gốc và PDF của từng năm">
+            <table class="annual-source-table" aria-label="CAR, vốn và RWA cuối năm" role="table">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ngày chốt sổ</th><th scope="col" role="columnheader">CAR</th><th scope="col" role="columnheader">Vốn tự có (tỷ VND)</th><th scope="col" role="columnheader">Tổng RWA (tỷ VND)</th><th scope="col" role="columnheader">RWA tín dụng (tỷ VND)</th><th scope="col" role="columnheader">Báo cáo gốc</th></tr></thead>
+              <tbody id="annual-source-rows" role="rowgroup"></tbody>
+            </table>
+          </div>
+          <p class="note annual-source-note">Tên báo cáo có thể ghi một kỳ khác nếu số liệu nằm ở cột so sánh. Dùng ngày chốt sổ ở từng dòng để tìm đúng cột trong PDF. Dấu * đánh dấu tổng RWA tính từ cấu phần công bố.</p>
+        </section>
         <div class="analysis-columns">
           <div class="analysis-chart">
             <h3>Vốn và RWA đóng góp bao nhiêu?</h3>
@@ -103,10 +116,13 @@
             <div id="interview-case" aria-live="polite"></div>
           </div>
         </div>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Phân rã CAR theo từng năm">
-          <table class="attribution-table">
-            <caption>Phân rã CAR theo từng năm và cả giai đoạn</caption>
-            <thead><tr><th scope="col">Giai đoạn</th><th scope="col">CAR công bố</th><th scope="col">Vốn (bp)</th><th scope="col">RWA (bp)</th><th scope="col">Ròng tái tính (bp)</th><th scope="col">Nguồn hai kỳ</th></tr></thead>
+        <header class="annual-source-heading bridge-table-heading">
+          <div><h3 id="bridge-year-title">Phân rã CAR theo từng năm</h3><p class="note">Dòng 2021–2025 dùng mốc đầu và cuối. Bốn dòng còn lại nối từng cặp năm liền kề.</p></div>
+          <a class="button quiet" href="car-attribution.csv" download>Tải CSV phân rã</a>
+        </header>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bridge-year-title">
+          <table class="attribution-table" aria-labelledby="bridge-year-title">
+            <thead><tr><th scope="col">Giai đoạn</th><th scope="col">CAR công bố</th><th scope="col">Vốn (bp)</th><th scope="col">RWA (bp)</th><th scope="col">Ròng tái tính (bp)</th><th scope="col">PDF dùng cho phép tính</th></tr></thead>
             <tbody id="attribution-rows"></tbody>
           </table>
         </div>

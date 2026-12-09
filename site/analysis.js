@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const { attribution } = globalThis.BASEL;
+  const { attribution, disclosures } = globalThis.BASEL;
   const $ = (id) => document.getElementById(id);
   const scope = $("attribution-scope"), bank = $("attribution-bank"), period = $("attribution-period");
   const banks = [...new Set(attribution.map((row) => row.bank))];
@@ -22,16 +22,19 @@
   })[char]);
   const option = (value, label) => '<option value="' + escape(value) + '">' + escape(label) + "</option>";
 
+  function pdfLink(url, pages, label) {
+    const pdf = new URL(url);
+    if (pdf.protocol !== "https:") return "";
+    pdf.hash = "page=" + pages.split("–")[0];
+    return '<a href="' + escape(pdf.href) + '" target="_blank" rel="noopener" title="PDF trang ' +
+      escape(pages) + '">' + escape(label) + "</a>";
+  }
+
   function sourceLink(row, side) {
     const start = side === "start";
     const [url, pages, date] = start ? [row.start_pdf, row.start_pages, row.start] :
       [row.end_pdf, row.end_pages, row.end];
-    const pdf = new URL(url);
-    if (pdf.protocol !== "https:") return "";
-    pdf.hash = "page=" + pages.split("–")[0];
-    const year = date.slice(0, 4);
-    return '<a href="' + escape(pdf.href) + '" target="_blank" rel="noopener" title="PDF trang ' +
-      escape(pages) + '">PDF ' + year + "</a>";
+    return pdfLink(url, pages, "PDF " + date.slice(0, 4));
   }
 
   function explanation(row) {
@@ -138,9 +141,36 @@
     }
   }
 
+  function renderAnnualSources(full) {
+    const rows = disclosures.filter((row) =>
+      row.bank === full.bank && row.scope === full.scope && row.framework === full.framework &&
+      row.period >= full.start && row.period <= full.end && row.period.endsWith("-12-31"))
+      .sort((a, b) => a.period.localeCompare(b.period));
+    const scopeLabel = full.scope === "consolidated" ? "Hợp nhất" : "Riêng lẻ";
+    const complete = rows.filter((row) => row.own_funds_vnd_bn && row.total_rwa_vnd_bn).length;
+    $("annual-source-summary").textContent = full.bank + " · " + scopeLabel + " · " + complete +
+      "/5 kỳ có CAR, vốn và RWA · Đơn vị tiền tệ: tỷ VND";
+    const money = (value) => value ? number(value, 2) : "—";
+    $("annual-source-rows").innerHTML = rows.map((row) => {
+      const date = row.period.split("-").reverse().join("/");
+      const carFlag = row.check.startsWith("car_mismatch")
+        ? '<span class="warning" title="CAR tái tính ' + pct(row.recalculated_car_pct) + '"> ‡</span>' : "";
+      const rwaFlag = row.rwa_total_kind === "derived" ? "*" : "";
+      return '<tr role="row"><th scope="row" role="rowheader">' + date +
+        '</th><td role="cell" data-label="CAR">' + pct(row.published_car_pct) + carFlag +
+        '</td><td role="cell" data-label="Vốn tự có">' + money(row.own_funds_vnd_bn) +
+        '</td><td role="cell" data-label="Tổng RWA">' + money(row.total_rwa_vnd_bn) + rwaFlag +
+        '</td><td role="cell" data-label="RWA tín dụng">' + money(row.credit_rwa_vnd_bn) +
+        '</td><td role="cell" class="annual-source-pdf">' +
+        pdfLink(row.source_url, row.source_pdf_pages, "PDF trang " + row.source_pdf_pages) +
+        '<span>' + escape(row.source_title) + "</span></td></tr>";
+    }).join("");
+  }
+
   function renderSelection() {
     const rows = attribution.filter((row) => row.bank === bank.value && row.scope === scope.value);
     const row = rows.find((item) => item.end === period.value && item.window === "yoy") || rows[0];
+    renderAnnualSources(rows[0]);
     renderChart(row);
     renderRwa(row);
     renderInterview(row);

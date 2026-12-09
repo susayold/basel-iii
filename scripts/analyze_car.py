@@ -58,13 +58,20 @@ def compare(before, after):
     }
 
 
+def annual_disclosures(disclosures):
+    """Select the five final TT41 dates retained for annual comparisons."""
+    return [
+        row for row in disclosures
+        if row["framework"] == "TT41" and row["period"][4:] == "-12-31"
+        and FIRST_YEAR <= int(row["period"][:4]) <= LAST_YEAR
+    ]
+
+
 def annual_attribution(disclosures):
     """Return each adjacent year and the direct first-to-last comparison by scope."""
     target = [f"{year}-12-31" for year in range(FIRST_YEAR, LAST_YEAR + 1)]
     groups = {}
-    for row in disclosures:
-        if row["framework"] != "TT41" or row["period"] not in target:
-            continue
+    for row in annual_disclosures(disclosures):
         key = (row["bank"], row["scope"])
         group = groups.setdefault(key, {})
         if row["period"] in group:

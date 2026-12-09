@@ -6,6 +6,9 @@ Bài lab **Basel / Capital Governance** dùng danh mục ngân hàng giả đị
 
 Website *Basel Việt Nam* trình bày CAR thực tế và cơ cấu RWA theo nguồn, kế hoạch vốn cho một danh mục giả lập, phương pháp và ba bài thực hành.
 
+- Case mở đầu dùng Techcombank hợp nhất 2024–2025. Vốn tự có tăng 19,7%, RWA tăng 26,1% và CAR công bố giảm 79 điểm cơ bản. [Xem báo cáo Techcombank, trang 5–6](https://techcombank.com/content/dam/techcombank/public-site/documents/car-disclosure-report-2h2025-final.pdf#page=5)
+- Kế hoạch vốn ba năm mô phỏng nợ xấu, dự phòng, lợi nhuận, CET1, Tier 1 và CAR trên danh mục giả lập. Với tăng trưởng 15%/năm trong kịch bản bất lợi, CAR giảm dưới 11,5% từ năm hai. Bổ sung khoảng **8,70 tỷ đồng** trước năm một hoặc giới hạn tăng trưởng ở **11%/năm** giữ được ba ngưỡng vốn. [Cách tính và bài phỏng vấn](docs/ke-hoach-von-ba-nam.md) · [Checklist triển khai](docs/ke-hoach-nang-cap-rwa-car.md)
+
 - Chuỗi **2021–2025** có đủ 5 kỳ cuối năm theo TT41 cho **VPBank, Techcombank, VIB và VietinBank**, ở cả cấp hợp nhất và riêng lẻ. CSV cũng có các quan sát giữa năm và công bố mới năm 2026. Mỗi dòng có URL gốc, trang PDF, SHA-256, phạm vi và khung báo cáo. [Dữ liệu CSV](data/bank-disclosures.csv)
 - Website phân rã thay đổi CAR giữa từng cặp năm liền kề và trực tiếp từ 2021 đến 2025. Giữ RWA đầu kỳ khi đổi vốn, rồi giữ vốn cuối kỳ khi đổi RWA. Bảng, biểu đồ, câu trả lời phỏng vấn và `out/site/car-attribution.csv` dùng cùng kết quả. Bảng dữ liệu gốc trong phần phân tích dẫn thẳng đến PDF của cả năm kỳ. `out/site/annual-bank-disclosures.csv` có 40 dòng cuối năm, gồm cả hợp nhất và riêng lẻ. Bảng ghi CAR công bố riêng với cầu nối tái tính từ các số liệu chưa làm tròn tỷ lệ.
 - Hai điểm cần đối chiếu ở VIB riêng lẻ. Cuối 2021, CAR công bố là 11,70%, tái tính 11,72%, tổng RWA công bố thấp hơn tổng cấu phần 488 tỷ VND. Giữa 2026 theo TT14, CAR tái tính khớp, tổng RWA công bố cao hơn tổng cấu phần 267,8715 tỷ VND. Pipeline giữ nguyên số và hiển thị ngoại lệ.
@@ -31,6 +34,7 @@ Mở `out/capital-lab.html` bằng trình duyệt để đổi tốc độ tăng
 | Công thức và điều khoản ở từng khoản | `loan-rwa-before.csv`, `loan-rwa-after.csv` |
 | RWA thay đổi ở đâu | `movement-by-facility.csv`, `summary.json` |
 | So sánh ba cơ cấu giải ngân và năm kịch bản giá nhà | `scenario-grid.csv`, `capital-lab.html` |
+| Đối chiếu ba năm ở ba kịch bản và 31 mức tăng trưởng | `capital-plan.csv`, `capital-plan.json` |
 | Tính lại CAR từ số công bố VPBank | `vpbank-car-check.csv` |
 
 Dùng dữ liệu của bạn bằng `python -m basel --before before.csv --after after.csv --capital data/capital.json --out out`. Hai CSV dùng đúng header từ bản demo, với các giá trị tiền là số nguyên VND. Đọc [quy ước dữ liệu và phạm vi](docs/methodology.md) trước khi thay đầu vào.

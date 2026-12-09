@@ -217,5 +217,27 @@
     renderSelection();
     $("attribution-rows").querySelector("[aria-pressed=true]")?.focus();
   });
+  const featured = attribution.find((row) => row.bank === "Techcombank" &&
+    row.scope === "consolidated" && row.start === "2024-12-31" && row.end === "2025-12-31");
+  const creditShare = Number(featured.credit_rwa_change_vnd_bn) / Number(featured.total_rwa_change_vnd_bn) * 100;
+  $("hero-capital").textContent = number(featured.capital_growth_pct, 1) + "%";
+  $("hero-finding").textContent = "RWA tăng " + number(featured.rwa_growth_pct, 1) +
+    "%. Rủi ro tín dụng chiếm " + number(creditShare, 1) + "% phần RWA tăng thêm.";
+  $("hero-car").textContent = pct(featured.car_start_pct) + " → " + pct(featured.car_end_pct);
+  $("hero-delta").textContent = signed(featured.net_published_bp) + " điểm cơ bản";
+  $("hero-source").href = featured.end_pdf + "#page=" + featured.end_pages.split("–")[0];
+  const comparisons = [["Vốn tự có", featured.capital_growth_pct], ["Tổng RWA", featured.rwa_growth_pct]];
+  const axisMax = Math.ceil(Math.max(...comparisons.map(([, value]) => Number(value))) / 10) * 10;
+  $("hero-plot").innerHTML = comparisons.map(([label, value]) =>
+    '<div class="hero-bar"><span>' + label + '</span><strong>' + growth(value) +
+    '</strong><div aria-hidden="true"><i style="width:' + Number(value) / axisMax * 100 + '%"></i></div></div>'
+  ).join("") + '<div class="hero-scale" aria-hidden="true"><span>0%</span><span>' + axisMax + '%</span></div>';
+  $("hero-detail").addEventListener("click", () => {
+    scope.value = featured.scope;
+    bank.value = featured.bank;
+    period.value = featured.end;
+    renderCards();
+    renderSelection();
+  });
   selectBank();
 })();

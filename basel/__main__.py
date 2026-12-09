@@ -7,6 +7,7 @@ from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path
 
 from .engine import Capital, Exposure, calculate, planning_limits
+from .planning import build_plan, export_rows, load_config
 from .study import PLANS, bridge, capital_bridge, demo_snapshots, scenario_grid, summarize
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,6 +102,8 @@ def main():
         deltas = capital_bridge(s0, s1, movements)
         grid = scenario_grid(after, capital1, limits)
         published = audit_vpbank()
+        plan = None if args.before else build_plan(
+            after, capital1, s1, limits, load_config(ROOT / "data/planning-scenarios.json"))
     except (OSError, ValueError, KeyError, TypeError, ArithmeticError) as error:
         parser.exit(2, f"Input or reconciliation error: {error}\n")
 
@@ -112,6 +115,10 @@ def main():
     write_csv(args.out / "movement-by-facility.csv", movements)
     write_csv(args.out / "scenario-grid.csv", grid)
     write_csv(args.out / "vpbank-car-check.csv", published)
+    if plan is not None:
+        write_csv(args.out / "capital-plan.csv", export_rows(plan))
+        (args.out / "capital-plan.json").write_text(
+            json.dumps(plan, default=str, ensure_ascii=False) + "\n", encoding="utf-8")
     report = {"scope": "custom inputs" if args.before else "synthetic case",
               "planning": config, "limits": limits, "mix_pct_sme_retail_mortgage": PLANS,
               "before": s0, "after": s1, "bridge": deltas}

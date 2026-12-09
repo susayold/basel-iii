@@ -30,23 +30,23 @@ const chartMetrics = {
   credit_rwa_vnd_bn: ["RWA tín dụng", "nghìn tỷ VND", 1000],
 };
 const bankYears = ["2021", "2022", "2023", "2024", "2025"].map((year) => year + "-12-31");
-function chart(series, periods, dark = false, metric = "published_car_pct") {
+function chart(series, periods, metric = "published_car_pct") {
   if (!series.length) return '<p class="empty">Chưa có công bố cho bộ lọc này.</p>';
-  const w = 480, h = dark ? 156 : 209;
+  const w = 480, h = 209;
   const left = 37, right = w - 32, top = 16, bottom = h - 30;
   const [, unit, scale] = chartMetrics[metric];
   const isCar = metric === "published_car_pct";
   const values = series.flatMap(({ rows }) => rows.map((row) => Number(row[metric]) / scale));
   const maxValue = Math.max(...values);
-  const step = isCar ? (dark ? 1 : 2) : 10 ** Math.floor(Math.log10(maxValue)) / 2;
-  const low = isCar ? (dark ? Math.floor(Math.min(...values)) : Math.min(8, Math.floor(Math.min(...values)))) : 0;
-  const high = isCar && !dark ? Math.max(16, 2 * Math.ceil(maxValue / 2)) : step * Math.ceil(maxValue / step);
+  const step = isCar ? 2 : 10 ** Math.floor(Math.log10(maxValue)) / 2;
+  const low = isCar ? Math.min(8, Math.floor(Math.min(...values))) : 0;
+  const high = isCar ? Math.max(16, 2 * Math.ceil(maxValue / 2)) : step * Math.ceil(maxValue / step);
   const tooltip = (row) => isCar ? printedCar(row) : number(Number(row[metric]) / scale, 2) + " " + unit;
   const firstTime = Date.parse(periods[0]), lastTime = Date.parse(periods.at(-1));
   const x = (period) => firstTime === lastTime ? (left + right) / 2
     : left + (Date.parse(period) - firstTime) * (right - left) / (lastTime - firstTime);
   const y = (value) => bottom - (Number(value) - low) / (high - low || 1) * (bottom - top);
-  const tone = dark ? "#c2d5c9" : "#4a6059", grid = dark ? "#3b5d50" : "#d7dcd1";
+  const tone = "#4a6059", grid = "#d7dcd1";
   const ticks = Array.from({ length: Math.floor((high - low) / step) + 1 },
     (_, i) => low + i * step);
   const gridLines = ticks.map((tick) =>
@@ -74,16 +74,6 @@ function chart(series, periods, dark = false, metric = "published_car_pct") {
     '" style="font-size:13px"><g fill="' + tone + '">' + gridLines + dates + "</g>" + paths + "</svg>";
 }
 
-const vp = disclosures.filter((row) => row.bank === "VPBank" && row.scope === "consolidated" && row.period >= "2025-12-31");
-const latest = vp.at(-1);
-const previous = vp.at(-2);
-$("hero-car").textContent = printedCar(latest);
-$("hero-delta").textContent = signed(latest.published_car_pct - previous.published_car_pct) + " đpt so với kỳ trước";
-$("hero-period").textContent = date(latest.period) + " · Theo Thông tư 41";
-$("hero-source").href = pathToSource(latest);
-$("hero-source").target = "_blank";
-$("hero-source").rel = "noopener";
-$("hero-plot").innerHTML = chart([{ rows: vp, color: "#b9edb9", label: "VPBank TT41" }], vp.map((row) => row.period), true);
 $("bank-count").textContent = banks.length;
 $("pdf-count").textContent = unique(disclosures.map((row) => row.source_url)).length;
 $("row-count").textContent = disclosures.length;
@@ -197,7 +187,7 @@ function renderDisclosures() {
   });
   const timeline = windowType === "annual" ? bankYears :
     unique(disclosures.filter(inWindow).map((row) => row.period)).sort();
-  $("bank-plot").innerHTML = chart(series, timeline, false, metric);
+  $("bank-plot").innerHTML = chart(series, timeline, metric);
   $("bank-legend").innerHTML = series.map(({ color, label }) =>
     "<span>" + dot(color) + escapeHtml(label) + "</span>").join("");
   const display = [...rows].sort((a, b) => b.period.localeCompare(a.period) || a.bank.localeCompare(b.bank));

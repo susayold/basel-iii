@@ -30,7 +30,7 @@ Cầu nối dùng các khoản vào và ra riêng. Khoản còn tồn tại tác
 
 Tăng trưởng được tính trên dư nợ gốc cuối kỳ. Ba cơ cấu phân bổ phần giải ngân mới giữa SME, bán lẻ và nhà ở. Khoản mới là các khoản tài trợ giả định đã giải ngân, có mã khách hàng riêng. LTV ban đầu của nhóm vay mua nhà mới xấp xỉ 70%. Cú sốc định giá áp dụng cho cả khoản đang tồn tại và khoản mới. Mỗi ô chạy lại bộ tính và kiểm tra cả ba ngưỡng. Mức tăng tối đa là số nguyên phần trăm lớn nhất vượt qua các ngưỡng trong lưới 0–30%.
 
-Đây là cú sốc định giá và bài toán cơ cấu cho vay. Mô hình giữ các tử số vốn, dự phòng hiện tại, chi phí và cấu phần RWA ngoại sinh cố định. Phần mở rộng có thể bổ sung tổn thất, lợi nhuận, vốn tự sinh và giới hạn tập trung.
+Mô phỏng một kỳ giữ các tử số vốn, dự phòng hiện tại, chi phí và cấu phần RWA ngoại sinh cố định để thử cú sốc định giá và cơ cấu cho vay. Mô hình ba năm dùng cùng danh mục cuối kỳ và bổ sung dòng nợ xấu, dự phòng, lợi nhuận giữ lại, phát hành vốn và giới hạn tăng trưởng. [Phương pháp và kết quả ba năm](ke-hoach-von-ba-nam.md)
 
 ## Đối chiếu báo cáo công bố
 

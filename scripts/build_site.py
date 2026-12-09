@@ -43,9 +43,10 @@ def main():
         "disclosures": disclosures,
         "attribution": attribution,
         "summary": summary,
+        "planning": json.loads((args.lab / "capital-plan.json").read_text(encoding="utf-8")),
         "scenarios": read_csv(args.lab / "scenario-grid.csv"),
     }
-    public = ("index.html", "styles.css", "app.js", "analysis.js")
+    public = ("index.html", "styles.css", "app.js", "analysis.js", "planning.js")
     args.dest.mkdir(parents=True, exist_ok=True)
     for name in public:
         shutil.copyfile(ROOT / "site" / name, args.dest / name)
@@ -56,7 +57,7 @@ def main():
     shutil.copyfile(data, args.dest / data.name)
     write_csv(args.dest / "car-attribution.csv", attribution)
     write_csv(args.dest / "annual-bank-disclosures.csv", annual_disclosures(disclosures))
-    for name in ("capital-lab.html", "scenario-grid.csv", "loan-rwa-after.csv"):
+    for name in ("capital-lab.html", "scenario-grid.csv", "loan-rwa-after.csv", "capital-plan.csv"):
         shutil.copyfile(args.lab / name, args.dest / name)
     print(f"Website: {args.dest.resolve() / 'index.html'}")
 

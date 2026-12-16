@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Phân tích tỷ lệ an toàn vốn từ công bố của ngân hàng Việt Nam và mô phỏng RWA theo Thông tư 14.">
+  <meta name="theme-color" content="#f5f3eb">
+  <title>Basel III · Vietnam Credit RWA & Capital Planning</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="payload.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="analysis.js"></script>
+  <script defer src="planning.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Đến nội dung</a>
+  <header class="top">
+    <div class="wrap navbar">
+      <a href="#main" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Basel Việt Nam<small>CAPITAL & RWA LAB</small></span></a>
+      <nav aria-label="Điều hướng chính">
+        <a href="#phan-tich">Phân tích CAR</a><a href="#ke-hoach-von">Kế hoạch vốn</a><a href="#du-lieu">Dữ liệu</a><a href="#mo-phong">Mô phỏng</a><a href="#thuc-hanh">Học Basel</a>
+      </nav>
+      <a href="https://github.com/susayold/basel-iii" class="repo">GitHub</a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="title">
+      <div class="hero-intro">
+        <p class="eyebrow">TECHCOMBANK · HỢP NHẤT · 2024–2025</p>
+        <h1 id="title">Vốn tăng <em id="hero-capital">gần 20%</em>. Vì sao CAR vẫn giảm?</h1>
+        <p class="intro" id="hero-finding"></p>
+        <div class="actions"><a class="button primary" id="hero-detail" href="#phan-tich">Xem cách tính</a><a class="button quiet" id="hero-source" target="_blank" rel="noopener">Mở báo cáo gốc</a></div>
+      </div>
+      <figure class="hero-chart">
+        <figcaption>CAR HỢP NHẤT THEO TT41</figcaption>
+        <div class="hero-metric"><strong id="hero-car">—</strong><span id="hero-delta"></span></div>
+        <div id="hero-plot" class="hero-bars" aria-label="Tăng trưởng vốn và RWA năm 2025"></div>
+      </figure>
+    </section>
+    <div class="wrap metrics" aria-label="Phạm vi dự án">
+      <div><strong id="bank-count">—</strong><span>Ngân hàng Việt Nam</span></div>
+      <div><strong id="pdf-count">—</strong><span>Công bố gốc có dẫn trang</span></div>
+      <div><strong id="row-count">—</strong><span>Quan sát CAR theo kỳ và phạm vi</span></div>
+      <div><strong id="scenario-count">—</strong><span>Kịch bản tăng trưởng và giá nhà</span></div>
+    </div>
+
+    <section class="wrap section plan-section" id="ke-hoach-von" aria-labelledby="plan-title">
+      <header class="section-heading">
+        <div><p class="eyebrow">DANH MỤC GIẢ LẬP · KỲ HẠN 3 NĂM</p><h2 id="plan-title">Ngân hàng còn tăng trưởng được bao nhiêu?</h2><p>Dự phóng nợ xấu, dự phòng, lợi nhuận giữ lại và ba tỷ lệ vốn. Kỳ gốc <span id="plan-base-date"></span>.</p></div>
+        <a class="button quiet" href="capital-plan.csv" download>Tải CSV kế hoạch vốn</a>
+      </header>
+      <div class="panel plan-panel">
+        <div class="filters plan-controls">
+          <label>Kịch bản <select id="plan-scenario"></select></label>
+          <label>Tăng trưởng dư nợ mỗi năm <select id="plan-growth"></select></label>
+        </div>
+        <div class="plan-body">
+          <div class="plan-kpis" id="plan-kpis" aria-live="polite"></div>
+          <figure class="plan-figure">
+            <figcaption>Quỹ đạo CAR trong ba năm</figcaption>
+            <div id="plan-chart"></div>
+            <div class="plan-legend"><span class="plan-given">Theo tăng trưởng đã chọn</span><span class="plan-funded">Sau bổ sung vốn</span><span class="plan-target" id="plan-target"></span></div>
+          </figure>
+          <h3>Hai phương án giữ các ngưỡng vốn</h3>
+          <div class="plan-actions" id="plan-actions"></div>
+          <p id="plan-conclusion" class="plan-conclusion" aria-live="polite"></p>
+          <details class="plan-details">
+            <summary>Xem cách tính từng năm</summary>
+            <label class="plan-ledger-label">Phương án trong bảng <select id="plan-ledger"></select></label>
+            <div id="plan-ledger-view" class="table-scroll" tabindex="0" role="region" aria-label="Sổ tính vốn từng năm"></div>
+          </details>
+          <details class="plan-details">
+            <summary>Giả định của kịch bản đang chọn</summary>
+            <p id="plan-reason"></p>
+            <div id="plan-assumptions" class="table-scroll" tabindex="0" role="region" aria-label="Các giả định mô phỏng"></div>
+            <p class="note" id="plan-scope"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="du-lieu" aria-labelledby="data-title">
+      <header class="section-heading">
+        <div><p class="eyebrow">CÔNG BỐ NGÂN HÀNG</p><h2 id="data-title">Dữ liệu an toàn vốn</h2><p>Theo dõi CAR, vốn tự có và RWA từ 2021–2025. Dùng bộ lọc để xem thêm các kỳ giữa năm và dữ liệu 2026.</p></div>
+        <a class="button quiet" href="bank-disclosures.csv" download>Tải dữ liệu CSV</a>
+      </header>
+      <div class="data-panel panel">
+        <div class="filters">
+          <label>Kỳ báo cáo <select id="window"><option value="annual">Cuối năm 2021–2025</option><option value="recent">Năm 2026</option><option value="all">Tất cả kỳ</option></select></label>
+          <label>Phạm vi <select id="scope"><option value="consolidated">Hợp nhất</option><option value="separate">Riêng lẻ</option></select></label>
+          <label>Khung báo cáo <select id="framework"><option value="all">Tất cả</option><option value="TT41">Thông tư 41</option><option value="TT14">Thông tư 14</option></select></label>
+          <label>Ngân hàng <select id="bank"><option value="all">Tất cả</option></select></label>
+        </div>
+        <div class="data-grid">
+          <div class="data-graph">
+            <div class="panel-title"><h3 id="trend-title">CAR theo kỳ báo cáo</h3><span id="trend-unit">%</span></div>
+            <label class="metric-choice">Chỉ tiêu <select id="metric"><option value="published_car_pct">CAR</option><option value="own_funds_vnd_bn">Vốn tự có</option><option value="total_rwa_vnd_bn">Tổng RWA</option><option value="credit_rwa_vnd_bn">RWA tín dụng</option></select></label>
+            <div id="bank-plot"></div><div id="bank-legend" class="legend"></div>
+          </div>
+          <div class="breakdown">
+            <div class="panel-title"><h3>Cơ cấu RWA</h3><span>tỷ VND</span></div>
+            <label for="observation">Quan sát có đủ số liệu</label>
+            <select id="observation"></select>
+            <div id="composition" aria-live="polite"></div><div id="historical-bridge" class="historical-bridge" aria-live="polite"></div>
+          </div>
+        </div>
+        <div id="audit" class="audit" aria-live="polite"></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Bảng công bố an toàn vốn">
+          <table><thead><tr><th scope="col">Ngân hàng</th><th scope="col">Kỳ</th><th scope="col">Khung</th><th scope="col">CAR</th><th scope="col">Vốn tự có (tỷ VND)</th><th scope="col">Tổng RWA (tỷ VND)</th><th scope="col">Nguồn</th></tr></thead><tbody id="disclosure-rows"></tbody></table>
+        </div>
+      </div>
+      <div class="coverage panel"><h3>Độ phủ dữ liệu cuối năm</h3><p class="note">Theo phạm vi và khung báo cáo đang chọn. Chọn một ô để xem hồ sơ ngân hàng và kỳ tương ứng.</p><div class="table-scroll" id="coverage" tabindex="0" role="region" aria-label="Độ phủ dữ liệu qua năm"></div></div>
+      <p class="note">Các tổ hợp có CAR nhưng thiếu chi tiết vốn hoặc cấu phần RWA được giữ trong chuỗi thời gian. Ký hiệu * đánh dấu RWA tính từ các cấu phần được công bố. Ký hiệu † đánh dấu chênh lệch giữa tổng công bố và tổng cấu phần. Ký hiệu ‡ đánh dấu CAR tái tính chênh với công bố. TT41 và TT14 dùng các quy tắc riêng. Chuỗi VPBank dùng 17,07% CAR hợp nhất từ báo cáo gốc Q4/2023. Báo cáo Q4/2024 trình bày lại kỳ này ở mức 17,17%.</p>
+    </section>
+
+    <section class="wrap section attribution-section" id="phan-tich" aria-labelledby="attribution-title">
+      <header class="section-heading">
+        <div><p class="eyebrow">DỮ LIỆU CÔNG BỐ · TT41 · 2021–2025</p><h2 id="attribution-title">Vì sao CAR thay đổi?</h2><p>So sánh năm kỳ cuối năm. Tách tác động của vốn tự có và RWA bằng số liệu ngân hàng đã công bố.</p></div>
+        <a class="button quiet" href="#nguon-5-nam">Xem nguồn 5 năm</a>
+      </header>
+      <div class="attribution-filters filters">
+        <label>Phạm vi phân tích <select id="attribution-scope"><option value="consolidated">Hợp nhất</option><option value="separate">Riêng lẻ</option></select></label>
+      </div>
+      <div class="attribution-cards" id="attribution-cards" aria-label="Kết luận theo ngân hàng"></div>
+      <div class="panel attribution-panel">
+        <div class="filters analysis-detail">
+          <label>Ngân hàng <select id="attribution-bank"></select></label>
+          <label>Giai đoạn phân tích <select id="attribution-period"></select></label>
+        </div>
+        <section class="annual-source-panel" id="nguon-5-nam" aria-labelledby="annual-source-title">
+          <header class="annual-source-heading">
+            <div><h3 id="annual-source-title">Dữ liệu gốc 2021–2025</h3><p id="annual-source-summary" class="note" aria-live="polite"></p></div>
+            <a class="button quiet" href="annual-bank-disclosures.csv" download>Tải CSV 5 năm</a>
+          </header>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Dữ liệu gốc và PDF của từng năm">
+            <table class="annual-source-table" aria-label="CAR, vốn và RWA cuối năm" role="table">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Ngày chốt sổ</th><th scope="col" role="columnheader">CAR</th><th scope="col" role="columnheader">Vốn tự có (tỷ VND)</th><th scope="col" role="columnheader">Tổng RWA (tỷ VND)</th><th scope="col" role="columnheader">RWA tín dụng (tỷ VND)</th><th scope="col" role="columnheader">Báo cáo gốc</th></tr></thead>
+              <tbody id="annual-source-rows" role="rowgroup"></tbody>
+            </table>
+          </div>
+          <p class="note annual-source-note">Tên báo cáo có thể ghi một kỳ khác nếu số liệu nằm ở cột so sánh. Dùng ngày chốt sổ ở từng dòng để tìm đúng cột trong PDF. Dấu * đánh dấu tổng RWA tính từ cấu phần công bố.</p>
+        </section>
+        <div class="analysis-columns">
+          <div class="analysis-chart">
+            <h3>Vốn và RWA đóng góp bao nhiêu?</h3>
+            <div id="attribution-chart" aria-live="polite"></div>
+            <div id="attribution-rwa"></div>
+          </div>
+          <div class="interview">
+            <h3>Diễn giải kết quả</h3>
+            <div id="interview-case" aria-live="polite"></div>
+          </div>
+        </div>
+        <header class="annual-source-heading bridge-table-heading">
+          <div><h3 id="bridge-year-title">Phân rã CAR theo từng năm</h3><p class="note">Dòng 2021–2025 dùng mốc đầu và cuối. Bốn dòng còn lại nối từng cặp năm liền kề.</p></div>
+          <a class="button quiet" href="car-attribution.csv" download>Tải CSV phân rã</a>
+        </header>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="bridge-year-title">
+          <table class="attribution-table" aria-labelledby="bridge-year-title">
+            <thead><tr><th scope="col">Giai đoạn</th><th scope="col">CAR công bố</th><th scope="col">Vốn (bp)</th><th scope="col">RWA (bp)</th><th scope="col">Ròng tái tính (bp)</th><th scope="col">PDF dùng cho phép tính</th></tr></thead>
+            <tbody id="attribution-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <details class="attribution-method">
+        <summary>Cách tính và giới hạn khi diễn giải</summary>
+        <p>Hiệu ứng vốn = (vốn cuối kỳ − vốn đầu kỳ) / RWA đầu kỳ × 10.000. Sau đó giữ vốn cuối kỳ và đổi RWA để tính hiệu ứng RWA. Hai hiệu ứng cộng lại bằng thay đổi CAR tái tính theo điểm cơ bản (bp). 100 bp bằng 1 điểm phần trăm.</p>
+        <p>Hiệu ứng từng phần phụ thuộc thứ tự tính. So sánh 2021–2025 lấy trực tiếp hai đầu kỳ. CAR công bố có thể chênh với CAR tái tính do làm tròn hoặc do chênh lệch giữa các số công bố. Muốn phân biệt RWA tăng do mở rộng dư nợ hay đổi trọng số cần thêm dữ liệu danh mục theo kỳ.</p>
+        <p>Dấu * trên hàng phân rã báo có ngoại lệ nguồn. Báo cáo CAR đúng kỳ VietinBank ghi tỷ lệ hợp nhất 8,98% ở 2022 và 9,89% ở 2025. Các bản cáo bạch cập nhật ghi lần lượt 8,99% và 9,91%. Cầu nối dùng vốn, RWA và CAR từ cùng báo cáo đúng kỳ.</p>
+      </details>
+    </section>
+
+    <section class="section sim-section" id="mo-phong" aria-labelledby="sim-title">
+      <div class="wrap">
+        <header class="section-heading"><div><p class="eyebrow">DANH MỤC GIẢ LẬP · THÔNG TƯ 14</p><h2 id="sim-title">Phòng mô phỏng vốn</h2><p>Điều chỉnh tăng trưởng dư nợ và mức giảm giá nhà. Vạch đứng trên biểu đồ là mục tiêu CAR. So sánh ba cơ cấu cấp tín dụng mới tại cùng mức vốn giả định.</p></div><a class="button quiet" href="scenario-grid.csv" download>Tải lưới kịch bản</a></header>
+        <div class="sim-panel">
+          <div class="sim-controls">
+            <h3>Giả định đầu vào</h3>
+            <label for="growth"><span>Tăng trưởng dư nợ</span><output id="growth-output" for="growth"></output></label>
+            <input type="range" id="growth" min="0" max="30" step="1" value="15">
+            <label for="haircut"><span>Giá nhà giảm</span><output id="haircut-output" for="haircut"></output></label>
+            <input type="range" id="haircut" min="0" max="20" step="5" value="20">
+            <div id="limits" class="limits"></div>
+            <a href="capital-lab.html">Mở bảng điều khiển chi tiết</a>
+          </div>
+          <div class="sim-results">
+            <div class="panel-title"><h3>CAR sau tăng trưởng</h3><span>%</span></div>
+            <div id="simulation" aria-live="polite"></div>
+            <p id="decision" class="decision" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="bridge" id="bridge"></div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="phuong-phap" aria-labelledby="method-title">
+      <header class="section-heading"><div><p class="eyebrow">PHƯƠNG PHÁP</p><h2 id="method-title">Từ dữ liệu đến quyết định</h2><p>Hai luồng phân tích dùng chung công thức CAR và phục vụ hai câu hỏi khác nhau.</p></div></header>
+      <div class="method-grid">
+        <article class="panel method"><h3>Đối chiếu công bố</h3><p>Tải PDF từ ngân hàng, trích bảng hoặc kiểm trang scan. Chuẩn hóa về tỷ VND, giữ phạm vi và thông tư gốc, rồi tái tính CAR theo mức làm tròn của báo cáo. Quan sát cuối năm được lấy từ công bố đúng kỳ hoặc cột đối chiếu có ghi rõ ngày.</p><p>Vốn yêu cầu thị trường và hoạt động được nhân 12,5 để về đơn vị RWA khi nguồn trình bày dưới dạng yêu cầu vốn.</p></article>
+        <article class="panel method"><h3>Tính RWA theo hợp đồng</h3><p>Engine Python tính mức độ phơi nhiễm và trọng số rủi ro của một số nhóm SME, bán lẻ, doanh nghiệp và vay mua nhà. Giữ CCR, RWA thị trường và hoạt động làm giả định khi chạy kịch bản.</p><p>Phạm vi phục vụ học tập gồm một phần phương pháp tiêu chuẩn TT14. Danh mục giả lập độc lập với các ngân hàng trong dữ liệu.</p></article>
+      </div>
+      <div class="formula"><span>Tỷ lệ an toàn vốn</span><strong>CAR = Vốn tự có / Tổng RWA × 100%</strong><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/14-nhnn.pdf" target="_blank" rel="noopener">Đọc Thông tư 14</a></div>
+      <div class="glossary"><div><b>RWA</b><span>Tài sản có trọng số rủi ro</span></div><div><b>CCF</b><span>Hệ số chuyển đổi cam kết ngoại bảng</span></div><div><b>LTV</b><span>Tỷ lệ khoản vay trên giá trị tài sản</span></div><div><b>CET1</b><span>Vốn cấp 1 chất lượng cao nhất</span></div></div>
+    </section>
+
+    <section class="wrap section learn" id="thuc-hanh" aria-labelledby="learn-title">
+      <header class="section-heading"><div><p class="eyebrow">HỌC QUA BÀI TẬP</p><h2 id="learn-title">Tự làm ba phép tính</h2><p>Thử tính tay rồi mở đáp án để so với engine.</p></div><a class="button quiet" href="loan-rwa-after.csv" download>Tải dữ liệu khoản vay giả lập</a></header>
+      <details><summary>CCF ảnh hưởng RWA của khoản vay SME thế nào?</summary><p>Gốc 10 tỷ, lãi đã hạch toán 0,1 tỷ, bảo lãnh thực hiện hợp đồng 2 tỷ và dự phòng cụ thể 0,5 tỷ. Với CCF 50% và trọng số 85%, RWA là <b>9,01 tỷ</b>. Nếu chuyển thành khoản cho vay không hủy ngang với CCF 100%, RWA lên <b>9,86 tỷ</b>.</p></details>
+      <details><summary>Giá nhà giảm 20% làm thay đổi LTV và RWA ra sao?</summary><p>Dư nợ 2,4 tỷ và tài sản định giá 3,2 tỷ, nguồn trả từ bên ngoài tài sản. Khi giá còn 2,56 tỷ, LTV đi từ <b>75%</b> lên <b>93,75%</b>, trọng số từ 40% lên 60%. RWA tăng từ <b>0,96</b> lên <b>1,44 tỷ</b>.</p></details>
+      <details><summary>Nên chọn cơ cấu nào khi tăng trưởng 15% và giá nhà giảm 20%?</summary><p>Trong mô phỏng, cơ cấu 20% SME, 15% bán lẻ, 65% vay mua nhà đạt cả ba ngưỡng vốn. CAR đạt <b>11,57%</b> với mục tiêu nội bộ <b>11,50%</b>. Hai cơ cấu còn lại có CAR 11,32% và 11,44%.</p></details>
+    </section>
+  </main>
+  <footer><div class="wrap footer-content"><div><b>Basel Việt Nam</b><p>Nguyễn Phạm Khôi Nguyên · <a href="https://susayold.github.io/financial-risk-analytics-portfolio/#studies">Các dự án khác ↗</a></p></div><a href="https://github.com/susayold/basel-iii">Mã nguồn trên GitHub</a></div></footer>
+  <noscript><p class="wrap">Bật JavaScript để sử dụng biểu đồ và mô phỏng. <a href="bank-disclosures.csv">Tải dữ liệu CSV</a>.</p></noscript>
+</body>
+</html>

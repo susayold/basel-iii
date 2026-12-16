@@ -1,0 +1,39 @@
+{
+  "base_date": "2026-09-30",
+  "baseline_growth_pct": 15,
+  "tax_pct": 20,
+  "new_loan_mix_pct": [40, 20, 40],
+  "npl_risk_weight_pct": 150,
+  "scenarios": {
+    "base": {
+      "label": "Cơ sở",
+      "reason": "Nợ xấu phát sinh ít hơn, phục hồi tốt hơn và biên lợi nhuận ổn định.",
+      "new_npl_pct": [1.0, 1.0, 1.0],
+      "cure_pct": [25, 25, 25],
+      "writeoff_pct": [10, 10, 10],
+      "npl_coverage_pct": [55, 55, 55],
+      "pre_provision_margin_pct": [3.2, 3.2, 3.2],
+      "dividend_payout_pct": [25, 25, 25]
+    },
+    "adverse": {
+      "label": "Bất lợi",
+      "reason": "Chất lượng tín dụng xấu nhất ở năm hai, thu nhập phục hồi một phần vào năm ba.",
+      "new_npl_pct": [3.0, 4.5, 3.5],
+      "cure_pct": [15, 15, 20],
+      "writeoff_pct": [10, 10, 10],
+      "npl_coverage_pct": [60, 65, 65],
+      "pre_provision_margin_pct": [2.6, 2.3, 2.5],
+      "dividend_payout_pct": [15, 10, 10]
+    },
+    "severe": {
+      "label": "Nghiêm trọng",
+      "reason": "Nợ xấu tăng mạnh qua hai năm, khả năng phục hồi thấp và ngân hàng dừng cổ tức.",
+      "new_npl_pct": [6, 8, 7],
+      "cure_pct": [10, 10, 12],
+      "writeoff_pct": [15, 15, 15],
+      "npl_coverage_pct": [70, 75, 80],
+      "pre_provision_margin_pct": [1.9, 1.6, 1.8],
+      "dividend_payout_pct": [0, 0, 0]
+    }
+  }
+}

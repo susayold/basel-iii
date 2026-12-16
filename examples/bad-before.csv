@@ -1,0 +1,5 @@
+﻿facility_id,obligor_id,segment,principal,accrued,undrawn,commitment,specific_provision,appraisal,repayment_source,revenue,assets,borrowings,equity,as_of,currency,book_scope,credit_status,financial_status,reason
+A1,P1,sme,-1,0,0,none,0,,,,,,,2026-06-30,USD,full_retail_pool,performing,na,
+B2,P2,corporate,80000000000,0,0,none,0,,,,500000000000,125000000000,60000000000,2026-06-30,VND,full_retail_pool,performing,pending,
+D4,P4,corporate,2000000000,0,0,none,0,,,,,,,2026-06-30,VND,full_retail_pool,performing,confirmed_unavailable,
+M3,P3,residential,1800000000,0,0,none,0,0,,,,,,2026-06-30,VND,full_retail_pool,performing,na,

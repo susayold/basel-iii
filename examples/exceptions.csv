@@ -1,0 +1,13 @@
+﻿period,line,facility_id,field,value,code,severity,action
+before,2,A1,currency,USD,SCOPE,BLOCK,Only supported with verified VND
+before,2,A1,principal,'-1,AMOUNT,BLOCK,"Supply integer VND, nonnegative except equity"
+before,3,B2,financial_status,pending,UNRESOLVED,BLOCK,Resolve pending or incomplete statements before scoring
+before,4,D4,reason,,EVIDENCE,BLOCK,"Confirm absence, exclude new firms and document reason"
+before,5,M3,appraisal,0,VALUE,BLOCK,Provide a positive verified appraisal
+before,5,M3,repayment_source,,SOURCE,BLOCK,Classify repayment source
+after,2,A1,credit_status,npl,SCOPE,BLOCK,Only supported with verified performing
+after,2,A1,undrawn,500000,COMMITMENT,BLOCK,Reconcile off-balance amount and type
+after,3,B2,assets,,MISSING_FIN,BLOCK,Complete all four financial fields
+after,3,B2,borrowings,,MISSING_FIN,BLOCK,Complete all four financial fields
+after,4,D4,credit_status,unknown,SCOPE,BLOCK,Only supported with verified performing
+after,5,A1,facility_id,A1,DUPLICATE,BLOCK,Resolve duplicate facility in this snapshot

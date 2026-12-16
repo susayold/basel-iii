@@ -41,6 +41,7 @@ class Exposure:
     assets: int | None = None
     borrowings: int | None = None
     equity: int | None = None
+    unavailable_reason: str = ""
 
     def __post_init__(self):
         for name in ("facility_id", "obligor_id"):
@@ -62,6 +63,11 @@ class Exposure:
         elif self.appraisal is not None or self.repayment_source is not None:
             raise ValueError(f"{self.facility_id}: property fields are residential-only")
         financials = (self.revenue, self.assets, self.borrowings, self.equity)
+        if self.segment == "corporate" and all(v is None for v in financials):
+            if not self.unavailable_reason.strip():
+                raise ValueError("confirm missing statements explicitly")
+        elif self.unavailable_reason:
+            raise ValueError("unavailable reason only for confirmed absent corporate accounts")
         if self.segment == "corporate" and not all(v is None for v in financials):
             if not all(type(v) is int for v in financials):
                 raise ValueError(f"{self.facility_id}: use all four financials or an explicitly unavailable set")

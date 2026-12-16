@@ -34,7 +34,7 @@ class StandardizedRules(unittest.TestCase):
         self.assertEqual([corporate_weight(replace(e, borrowings=b))[0] for b in (24,25,50,51)],
                          [80,110,110,150])
         self.assertEqual(corporate_weight(replace(e, equity=0))[0], 200)
-        self.assertEqual(corporate_weight(Exposure("C2", "O2", "corporate", 100))[0], 200)
+        self.assertEqual(corporate_weight(Exposure("C2", "O2", "corporate", 100, unavailable_reason="confirmed by analyst"))[0], 200)
         with self.assertRaisesRegex(ValueError, "all four"):
             replace(e, revenue=None)
 

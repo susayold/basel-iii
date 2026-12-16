@@ -2,11 +2,21 @@
 
 Bài lab **Basel / Capital Governance** dùng danh mục ngân hàng giả định để đi từ từng khoản vay đến RWA, tỷ lệ vốn và quyết định tăng trưởng. Kịch bản đặt câu hỏi **với mục tiêu CAR nội bộ 11,50%, phương án tăng dư nợ 15% nào còn đạt khi giá nhà giảm 20%?**
 
-## Website và dữ liệu ngân hàng
+**[Mở website V2](https://susayold.github.io/basel-iii/) · [English](https://susayold.github.io/basel-iii/?lang=en) · [Tóm tắt quyết định](docs/reports/Executive-Summary.pdf) · [Hướng dẫn chạy và kiểm chứng](docs/v2.md)**
+
+## Trình diễn trong 3 phút
+
+1. [Kế hoạch vốn](https://susayold.github.io/basel-iii/#plan) — so sánh bổ sung vốn với giảm tăng trưởng. Mở [stress test](https://susayold.github.io/basel-iii/#stress) để tìm mức phát sinh nợ xấu đầu tiên làm mất ngưỡng vốn trong lưới.
+2. [Cầu nối RWA](https://susayold.github.io/basel-iii/#bridge) — chọn khoản có biến động lớn rồi [thử đổi đầu vào](https://susayold.github.io/basel-iii/#loans) và đối chiếu kết quả với Excel.
+3. [Công bố ngân hàng](https://susayold.github.io/basel-iii/#banks) — kiểm tra ngoại lệ VIB riêng lẻ năm 2021. [Tải bằng chứng](https://susayold.github.io/basel-iii/#proof) hoặc chạy lại bằng [CSV mẫu](examples/).
+
+Danh mục dự phóng là giả lập và tách biệt với công bố ngân hàng. Chỉ áp dụng một phần quy tắc TT14 theo [bảng phạm vi](docs/rules.csv). CSV riêng chạy cục bộ bằng Python.
+
+## Phân tích mở rộng và dữ liệu ngân hàng
 
 Website *Basel Việt Nam* trình bày CAR thực tế và cơ cấu RWA theo nguồn, kế hoạch vốn cho một danh mục giả lập, phương pháp và ba bài thực hành.
 
-- Case mở đầu dùng Techcombank hợp nhất 2024–2025. Vốn tự có tăng 19,7%, RWA tăng 26,1% và CAR công bố giảm 79 điểm cơ bản. [Xem báo cáo Techcombank, trang 5–6](https://techcombank.com/content/dam/techcombank/public-site/documents/car-disclosure-report-2h2025-final.pdf#page=5)
+- Phần [nghiên cứu mở rộng](https://susayold.github.io/basel-iii/research.html) dùng Techcombank hợp nhất 2024–2025. Vốn tự có tăng 19,7%, RWA tăng 26,1% và CAR công bố giảm 79 điểm cơ bản. [Xem báo cáo Techcombank, trang 5–6](https://techcombank.com/content/dam/techcombank/public-site/documents/car-disclosure-report-2h2025-final.pdf#page=5)
 - Kế hoạch vốn ba năm mô phỏng nợ xấu, dự phòng, lợi nhuận, CET1, Tier 1 và CAR trên danh mục giả lập. Với tăng trưởng 15%/năm trong kịch bản bất lợi, CAR giảm dưới 11,5% từ năm hai. Bổ sung khoảng **8,70 tỷ đồng** trước năm một hoặc giới hạn tăng trưởng ở **11%/năm** giữ được ba ngưỡng vốn. [Cách tính và bài phỏng vấn](docs/ke-hoach-von-ba-nam.md) · [Checklist triển khai](docs/ke-hoach-nang-cap-rwa-car.md)
 
 - Chuỗi **2021–2025** có đủ 5 kỳ cuối năm theo TT41 cho **VPBank, Techcombank, VIB và VietinBank**, ở cả cấp hợp nhất và riêng lẻ. CSV cũng có các quan sát giữa năm và công bố mới năm 2026. Mỗi dòng có URL gốc, trang PDF, SHA-256, phạm vi và khung báo cáo. [Dữ liệu CSV](data/bank-disclosures.csv)

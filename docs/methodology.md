@@ -1,5 +1,7 @@
 # Phương pháp và phạm vi
 
+[Hướng dẫn V2](v2.md) · [Phạm vi quy tắc](rules.csv). Khi nhập CSV, sáu cột bổ sung bắt buộc có trong tiêu đề là as_of, currency, book_scope, credit_status, financial_status và reason. Chỉ nhận khoản đang hoạt động (performing). Doanh nghiệp xác nhận không có BCTC phải ghi rõ lý do.
+
 **Kỳ mô phỏng** là 30/06/2026 và 30/09/2026 của một ngân hàng giả định. Ngày được chọn để giải thích chuyển kỳ. Giả định ngân hàng đã ở năm thứ tư của lộ trình bộ đệm chỉ dùng cho bài tập. Số dư và vốn đều bằng VND. Đầu vào số dư dùng số nguyên VND, phép tính dùng Decimal và số làm tròn trên dashboard chỉ dùng để hiển thị.
 
 ## Quy tắc và điều khoản

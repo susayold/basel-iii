@@ -25,7 +25,9 @@ Website *Basel Việt Nam* trình bày CAR thực tế và cơ cấu RWA theo ng
 - VPBank hợp nhất cuối 2023 dùng công bố đúng kỳ với CAR 17,07%. Cột so sánh trong báo cáo Q4/2024 đưa mức 17,17%. VietinBank dùng báo cáo CAR đúng kỳ cho cả 5 năm. CAR hợp nhất 2022 và 2025 theo báo cáo đúng kỳ là 8,98% và 9,89%, còn các bản cáo bạch cập nhật ghi 8,99% và 9,91%. Tổng RWA VietinBank được lấy từ bảng công bố khi có sẵn và tính từ cấu phần cho các kỳ còn lại.
 - PDF có lớp văn bản được phân tích theo bảng. PDF scan được đọc theo trang và cố định bằng SHA-256. Script yêu cầu đối chiếu lại khi bản scan thay đổi. Nguồn trùng kỳ, phạm vi và khung được kiểm tra giá trị trước khi hợp nhất.
 
-Chạy `python scripts/build_site.py` rồi mở `out/site/index.html`. Bản dựng dùng dữ liệu đã lưu trong repo và chạy offline. Để tải lại các PDF chính thức và tái tạo CSV, cài `pypdf==6.11.0` rồi chạy `python scripts/collect_disclosures.py`.
+Chạy `python scripts/build_site.py` rồi mở `out/site/index.html`. Bản dựng dùng dữ liệu đã lưu trong repo và chạy offline. Để tải lại các PDF chính thức và so sánh với snapshot, cài `pypdf==6.11.0` rồi chạy `python scripts/collect_disclosures.py --output bank-disclosures-rebuild.csv`. Có thể thêm `--pdf-dir <thư-mục>` để dùng bản PDF đã tải, đặt theo mã nguồn trong script.
+
+Bộ nhập kiểm tra ngày theo thứ tự cột của bảng, không dựa vào ngày xuất hiện trong phần thuyết minh. Khi báo PDF chưa đủ byte hoặc thiếu dấu kết thúc, tải lại bản công bố đầy đủ; không cập nhật SHA-256 để bỏ qua lỗi. Nếu PDF scan đầy đủ nhưng SHA-256 đã khác, đối chiếu lại trang nguồn trước khi cập nhật bản chép số.
 
 ## Chạy trong một phút
 

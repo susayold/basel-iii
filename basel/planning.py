@@ -216,7 +216,13 @@ def project(exposures, capital, limits, config, scenario_name, growth):
         # Do not compound the shock or apply it to the NPL stock a second time.
         if config.get("haircut"):
             performing_book = property_shock(performing_book, config["haircut"])
-        performing_rwa = sum((row.rwa for row in calculate(performing_book)), ZERO)
+        # An exhausted performing bucket is valid after a shock, unlike an
+        # empty input snapshot. Its RWA is zero; NPL and other RWA still apply.
+        performing_rwa = (
+            sum((row.rwa for row in calculate(performing_book)), ZERO)
+            if performing_book
+            else ZERO
+        )
         npl_rwa = (close_npl - close_npl_provision) * npl_weight
         updated_capital = {
             key: amount + income["retained_earnings_vnd"]

@@ -132,6 +132,20 @@
       : "";
     $("interview-case").innerHTML = "<blockquote><p>“" + openingText + " " + funding + " " +
       outcome + " " + contribution + "”</p></blockquote><p class='note'>" + question + sourceNote + "</p>";
+    if (row.bank === "VPBank" && row.scope === "consolidated" &&
+        row.start === "2023-12-31" && row.end === "2024-12-31" &&
+        Number(row.car_start_pct) === 17.07 && Number(row.car_end_pct) === 15.50) {
+      $("interview-case").insertAdjacentHTML("beforeend",
+        '<div class="case-evidence" data-comparator-note="vpbank-2023-2024">' +
+        '<p lang="vi"><strong>Cơ sở so sánh:</strong> CAR hợp nhất công bố gốc 17,07% → 15,50% là −157 bp. ' +
+        'Nếu dùng 17,17% ở cột so sánh 2023 của báo cáo 2024 thì mức giảm là −167 bp. ' +
+        'Chênh lệch này không giải thích nguyên nhân RWA thay đổi. ' +
+        '<a href="#vpbank-2023-source-basis">Ghi chú và bảng nguồn</a>.</p>' +
+        '<p lang="en"><strong>Comparison basis:</strong> As originally reported, consolidated CAR fell from 17.07% to 15.50% (−157 bp). ' +
+        'Using the 17.17% 2023 comparator from the 2024 filing instead gives −167 bp. ' +
+        'This does not explain why RWA changed. ' +
+        '<a href="#vpbank-2023-source-basis">Source note and tables</a>.</p></div>');
+    }
     if (row.bank === "VPBank" && row.start === "2022-12-31" && row.end === "2023-12-31") {
       const source = new URL(row.end_pdf);
       source.hash = "page=8";

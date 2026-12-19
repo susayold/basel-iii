@@ -1,6 +1,6 @@
 'use strict';
 
-const {summary:S,planning:P,disclosures:B,loans:L,sensitivity:X,rules:R,issues:Q,stamp}=BASEL;
+const {summary:S,planning:P,disclosures:B,loans:L,sensitivity:X,rules:R,issues:Q}=BASEL;
 const $=s=>document.querySelector(s),main=$('main'), keys=['cet1','tier1','car'],names=['CET1','Tier 1','CAR'];
 const state={growth:15,scenario:'adverse',period:'after',seg:'all',q:'',sort:'customer_rwa',dir:'desc',page:0,id:'S001',effect:'change',scope:'separate',bank:'VIB',time:'annual',shock:6,stress:15,haircut:0,moveSeg:'all',sign:'abs'};
 let en=new URLSearchParams(location.search).get('lang')==='en';
@@ -220,7 +220,7 @@ function render(focus){
  const k=current();document.documentElement.lang=en?'en':'vi';
  $('nav').innerHTML=Object.entries(labels()).map(([id,name])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}>${name}</a>`).join('');
  $('#lang').innerText=en?'VI':'EN';
- $('#build').textContent='V2 · '+stamp;
+
  main.innerHTML=(k==="home"?businessCover(en):"")+views[k]()+(k==='home'?chapterLinks():'');if(k==='report')mountCreditStudy();if(k==='home'){const heading=main.querySelector('.hero h1');if(heading)heading.outerHTML='<h2>'+heading.innerHTML+'</h2>'}
  if($('#query'))$('#query').value=state.q;
  if(k==='stress'){

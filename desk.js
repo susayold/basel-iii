@@ -7,7 +7,7 @@ let en=new URLSearchParams(location.search).get('lang')==='en';
 const t=(a,b)=>en?b:a;
 const fmt=(x,n=2)=>x==null||x===''?'—':Number(x).toLocaleString(en?'en-US':'vi-VN',{minimumFractionDigits:n,maximumFractionDigits:n});
 const pct=x=>fmt(x)+'%',bn=x=>fmt(+x/1e9),mil=x=>fmt(+x/1e6,3),unit=()=>t('tỷ đồng','VND bn'),year=y=>t('Năm ','Year ')+y;
-const labels=()=>({home:t('Tổng quan','Overview'),banks:t('Đối soát VIB','VIB review'),loans:t('Khoản vay','Loans'),bridge:t('Biến động RWA','RWA bridge'),plan:t('Kế hoạch vốn','Capital plan'),stress:t('Sức chịu đựng','Stress tests'),proof:t('Kiểm định & tài liệu','Checks & files')});
+const labels=()=>({home:t('Tổng quan','Overview'),banks:t('Đối soát VIB','VIB review'),loans:t('Khoản vay','Loans'),bridge:t('Biến động RWA','RWA bridge'),plan:t('Kế hoạch vốn','Capital plan'),stress:t('Sức chịu đựng','Stress tests'),studies:t('Phân tích vốn','Capital studies'),report:'Power BI',proof:t('Kiểm định & tài liệu','Checks & files')});
 const segs=()=>({all:t('Tất cả','All'),sme:'SME',corporate:t('Doanh nghiệp khác','Other corporate'),retail:t('Bán lẻ','Retail'),residential:t('Nhà ở','Housing')});
 const scen=()=>({base:t('Cơ sở','Base'),adverse:t('Bất lợi','Adverse'),severe:t('Nghiêm trọng','Severe')});
 const select=(k,label,opts)=>`<label>${label}<select id="${k}" data-set="${k}">${Object.entries(opts).map(([v,a])=>`<option value="${v}" ${v==state[k]?'selected':''}>${a}</option>`).join('')}</select></label>`;
@@ -214,14 +214,14 @@ function proof(){
  ${table(['ID',t('Điều','Article'),t('Hàm','Function'),t('Trạng thái','Status'),t('Kiểm thử','Test')],R.map(r=>[r.rule_id,link(r.source,r.article+' ↗',''),r.function,r.status,r.test]))}
  <div class="actions">${link('rules.csv','CSV ↓')}${link('https://github.com/susayold/basel-iii/actions','GitHub Actions ↗')}${link('https://github.com/susayold/basel-iii/tree/main/tests',t('Mã kiểm thử ↗','Tests ↗'))}</div></section>`;
 }
-const views={home,banks,loans,bridge,plan,stress,proof};
+const views={home,banks,loans,bridge,plan,stress,proof,studies:capitalStudies,report:reportShell};
 function current(){const k=location.hash.slice(1);return Object.hasOwn(views,k)?k:'home'}
 function render(focus){
  const k=current();document.documentElement.lang=en?'en':'vi';
  $('nav').innerHTML=Object.entries(labels()).map(([id,name])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}>${name}</a>`).join('');
  $('#lang').innerText=en?'VI':'EN';
  $('#build').textContent='V2 · '+stamp;
- main.innerHTML=views[k]();
+ main.innerHTML=views[k]()+(k==='home'?chapterLinks():'');if(k==='report')mountCreditStudy();
  if($('#query'))$('#query').value=state.q;
  if(k==='stress'){
    const box=$('.heat').parentElement,cell=$('.heat [aria-pressed=true]');

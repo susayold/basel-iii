@@ -38,12 +38,12 @@ function plot(choice){
 }
 function home(){
  const a=P.choices.adverse[15];
- return `<div class="hero"><div>${heading('Basel III · Credit RWA & Capital Planning',t('Tăng dư nợ 15% mỗi năm cần thêm bao nhiêu vốn?','How much capital does 15% annual loan growth require?'),t('Trong kịch bản bất lợi, CAR xuống dưới mục tiêu nội bộ ở năm thứ hai. Danh mục giả lập cần thêm 8,70 tỷ đồng hoặc giảm tăng trưởng còn 11% mỗi năm.','Under stress, CAR falls below the internal target in year two. The simulated bank needs VND 8.70 billion upfront or a slower growth rate of 11% a year.'))}
+ return `<div class="hero"><div>${heading('Basel III · Credit RWA & Capital Planning',t('CAR thay đổi qua từng năm ra sao?','How does CAR evolve year by year?'),t('Theo dõi đường đi của CAR nếu dư nợ tăng 15% mỗi năm mà không tăng vốn. Bạn có thể điều chỉnh tăng trưởng và kịch bản để xác định năm đầu tiên cần can thiệp.','Track CAR with 15% annual lending growth and no capital injection. Vary growth and stress assumptions to locate the first year that requires action.'))}
  <div class="actions">${link('#plan',t('Thử kịch bản →','Compare plans →'),'btn primary')}${link('#banks',t('Đối soát dữ liệu VIB','Review VIB data'))}</div></div>
  <section class="card dark"><div class="kicker">${sim()}</div><div class="line"><h2>${t('Tỷ lệ an toàn vốn','Capital adequacy ratio')}</h2><small>2026 – 2029</small></div>${plot(a)}</section></div>
  ${stats([[t('Khoản vay giả lập','Synthetic facilities'),fmt(S.after.facilities,0),'30/09/2026'],[t('RWA khách hàng','Customer RWA'),bn(S.after.customer_rwa),unit()],[t('CAR năm thứ hai','Year two CAR'),pct(a.years[1].car_pct),t('Bất lợi · trước tăng vốn','Adverse · before injection')],[t('Vốn cần thêm','Capital needed'),bn(a.equity_vnd),unit()]])}
  <div class="line" style="margin-top:36px"><h2>${t('Kiểm tra từng kết luận','Explore the evidence')}</h2>${link('Executive-Summary.pdf',t('Bản tóm tắt · PDF ↗','Decision brief · PDF ↗'),'')}</div>
- <div class="tiles">${Object.entries(labels()).slice(1).map(([k,v],i)=>`<a class="tile" href="#${k}"><h3>${v}</h3><p>${[
+ <div class="tiles">${Object.entries(labels()).filter(([k])=>!['home','studies','report'].includes(k)).map(([k,v],i)=>`<a class="tile" href="#${k}"><h3>${v}</h3><p>${[
  t('Tính lại CAR từ công bố VIB và so sánh bốn ngân hàng.','Reconcile VIB disclosures and compare four banks.'),
  t('Từ cam kết ngoại bảng và dự phòng đến RWA của S001.','Trace S001 from commitments and provisions to credit RWA.'),
  t('Khoản vay nào làm RWA tăng mạnh nhất giữa hai kỳ?','Identify the facilities driving the largest changes.'),
@@ -221,7 +221,7 @@ function render(focus){
  $('nav').innerHTML=Object.entries(labels()).map(([id,name])=>`<a href="#${id}" ${id===k?'aria-current="page"':''}>${name}</a>`).join('');
  $('#lang').innerText=en?'VI':'EN';
  $('#build').textContent='V2 · '+stamp;
- main.innerHTML=views[k]()+(k==='home'?chapterLinks():'');if(k==='report')mountCreditStudy();
+ main.innerHTML=(k==="home"?businessCover(en):"")+views[k]()+(k==='home'?chapterLinks():'');if(k==='report')mountCreditStudy();if(k==='home'){const heading=main.querySelector('.hero h1');if(heading)heading.outerHTML='<h2>'+heading.innerHTML+'</h2>'}
  if($('#query'))$('#query').value=state.q;
  if(k==='stress'){
    const box=$('.heat').parentElement,cell=$('.heat [aria-pressed=true]');
@@ -272,3 +272,49 @@ if(['ke-hoach-von','du-lieu','phan-tich','mo-phong','thuc-hanh'].includes(locati
 $('#skip').onclick=e=>{e.preventDefault();main.focus();main.scrollIntoView()};
 window.onhashchange=()=>{render();main.focus({preventScroll:true});window.scrollTo(0,0)};
 render();
+
+function businessCover(eng){
+ const tr=(a,b)=>eng?b:a,content=[
+  "Vietnam   /   Kế hoạch vốn|Vietnam   /   Capital planning",
+  "Tăng dư nợ 15% hay giữ vốn dự phòng?|Grow lending by 15% or preserve capital?",
+  "Trong kịch bản bất lợi, ngân hàng giả lập không còn đạt mục tiêu CAR 11,5% từ năm thứ hai. Tôi so sánh hai lựa chọn trong kế hoạch ba năm, tăng vốn ngay hoặc hạ tăng trưởng xuống 11% mỗi năm.|Under stress, the simulated bank falls below its internal 11.5% CAR target in year two. I compared two three-year plans, raising capital upfront or slowing annual growth to 11%.",
+  "So sánh phương án vốn|Compare capital plans",
+  "plan",
+  "RWA tín dụng · Kế hoạch ba năm · Kiểm tra sức chịu đựng|Credit RWA · Three-year planning · Stress testing",
+  "Mô phỏng danh mục|Portfolio simulation",
+  [
+    "Danh mục|Portfolio",
+    "Vốn tập trung ở đâu?|Where is capital tied up?",
+    "Khối SME chiếm 487,30 trong 912,89 tỷ đồng RWA tín dụng khách hàng. Tôi tách ảnh hưởng của dư nợ, hệ số rủi ro và thay đổi danh mục.|SMEs account for VND 487.30bn of VND 912.89bn in customer credit RWA. I separated balance movements, changes in risk weights and portfolio turnover.",
+    "Phân rã biến động|Explore the RWA bridge",
+    "bridge"
+  ],
+  [
+    "Sức chịu đựng|Stress",
+    "Ranh giới giữa 11% và 12%|The step from 11% to 12%",
+    "Trong kịch bản bất lợi, CAR cuối kỳ giảm từ 11,64% xuống 11,44% khi tăng trưởng thêm một điểm phần trăm. Tôi tìm điểm cần bổ sung vốn.|In the adverse plan, final CAR falls from 11.64% to 11.44% when growth increases by one percentage point. I located the point where fresh equity becomes necessary.",
+    "Thử cú sốc|Apply a shock",
+    "stress"
+  ],
+  [
+    "Đối chiếu|Benchmark",
+    "Đặt kết quả vào bối cảnh|Put the plan in context",
+    "Tôi đối chiếu công bố hợp nhất cuối năm 2025 của bốn ngân hàng. Mục tiêu 11,5% chỉ là giả định nội bộ của danh mục mô phỏng.|I reconciled year-end 2025 consolidated figures from four banks. The 11.5% hurdle applies only to the simulated portfolio.",
+    "Đọc công bố|Review disclosures",
+    "banks"
+  ]
+]
+ const get=x=>x.split('|')[eng?1:0]
+ return `<section class="biz rwa"><div class="cover"><div class="copy"><div class="ey">${get(content[0])}</div>
+ <h1 class="title">${get(content[1])}</h1><p>${get(content[2])}</p>
+ <a class="go" href="#${content[4]}">${get(content[3])} <span>→</span></a></div>
+ <div class="art"><div class="k">${tr('Kịch bản bất lợi','Adverse scenario')}<span>2026 – 2029</span></div>
+<div class="big">${tr('8,70 tỷ ₫','VND 8.70bn')}</div><p>${tr('vốn cần bổ sung ngay nếu tăng dư nợ 15% mỗi năm.','in upfront equity for 15% annual loan growth.')}</p>
+<svg viewBox="0 0 432 192" role="img" aria-label="CAR / Growth"><path d="M28 87H410" stroke="var(--lit)" stroke-dasharray="5 5"/><text x="410" y="79" text-anchor="end">${tr('Mục tiêu 11,5%','Target 11.5%')}</text>
+<path d="M40 46L110 70L180 94L390 164" stroke="var(--soft)" fill="none" stroke-width="3"/>
+${[[40,46,'10%','11.85%'],[110,70,'11%','11.64%'],[180,94,'12%','11.44%'],[390,164,'15%','10.86%']].map(([x,y,g,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${y>87?'var(--lit)':'var(--soft)'}"/><text x="${x}" y="${y-13}" text-anchor="middle">${eng?c:c.replace('.',',')}</text><text x="${x}" y="187" text-anchor="middle">${g}</text>`).join('')}</svg>
+<div class="sub">${tr('Trục ngang là tăng trưởng dư nợ hằng năm. Đường biểu diễn CAR cuối năm thứ ba trước khi bổ sung vốn.','Annual lending growth on the horizontal axis. The line shows year-three CAR before any capital injection.')}</div></div></div>
+ <div class="by"><span>${get(content[5])}</span><a href="#report">${tr('Báo cáo Power BI','Power BI report')}　↗</a></div>
+ <div class="story">${content.slice(7).map(([tag,title,p,label,link,id],i)=>`<div><span class="k">0${i+1}　/　${get(tag)}</span><h3>${get(title)}</h3><p>${get(p)}</p><a href="#${link}" ${id!=null?'data-study="'+id+'"':''}>${get(label)} →</a></div>`).join('')}</div>
+ <div class="next">${get(content[6])}</div></section>`
+}

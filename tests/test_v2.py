@@ -106,6 +106,18 @@ class Checks(TestCase):
                 expected,
             )
 
+    def test_accrued_only_retail_obligor_is_flagged_during_input_audit(self):
+        e = Exposure("R0", "O0", "retail", 0, accrued=1)
+        audit = Audit()
+        rows = audit.check([normalize(e, "2026-06-30")], "before")
+        with self.assertRaisesRegex(ValueError, "retail test"):
+            calculate(rows)
+        self.assertTrue(audit.blocked)
+        self.assertEqual(
+            [(i["line"], i["facility_id"], i["code"]) for i in audit.issues],
+            [(2, "R0", "POOL")],
+        )
+
     def test_retail_absolute_limit(self):
         for delta in (-1, 0, 1):
             rows = [Exposure(str(i), str(i), "retail", 8000000000) for i in range(501)]

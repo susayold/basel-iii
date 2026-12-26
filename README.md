@@ -58,3 +58,13 @@ Dùng dữ liệu của bạn bằng `python -m basel --before before.csv --afte
 [Bài thực hành và đáp án](docs/learn.md) · [Phương pháp, điều khoản và nguồn](docs/methodology.md)
 
 Mô hình bao phủ một phần phương pháp tiêu chuẩn tại Thông tư 14/2025/TT-NHNN. Đầu vào vốn, rủi ro thị trường, hoạt động và đối tác là giả định ngoại sinh. Dữ liệu công bố tổng hợp phục vụ đối chiếu CAR theo từng khung báo cáo.
+
+## Kiểm tra ngược kế hoạch vốn nội bộ
+
+[Thử trên website](https://susayold.github.io/labs/capital/) · [Mã Python](reverse_plan.py)
+
+Chạy `python reverse_plan.py` từ thư mục gốc để ghi lại `reverse.json`. Chương trình gọi trực tiếp engine kế hoạch vốn ba năm của repo. Chín mức tăng trưởng 0, 5, 10, 11, 12, 15, 20, 25 và 30% kết hợp với ba mức tăng bao phủ nợ xấu (0, 5, 10 điểm phần trăm), ba mức giảm biên lợi nhuận trước dự phòng (0, 50, 100 bp) và 17 mức tăng tỷ lệ phát sinh nợ xấu (0–400 bp, bước 25). Cú sốc cộng vào từng năm của kịch bản bất lợi. Bao phủ dự phòng không đồng nghĩa với LGD.
+
+Ở mức tăng trưởng 11%, không đổi bao phủ và biên, mức gốc đạt. Thêm 25 bp làm CAR năm hai xuống 11,4268% và năm ba còn 11,3508%. Nếu giữ tăng trưởng, cần bù 1.857.402.889 đồng từ đầu kỳ. Với cùng cú sốc, tăng trưởng 10% vẫn đạt. Mức 25 bp là điểm vi phạm đầu tiên đã thử trên lưới. Khi tăng trưởng 15%, mức gốc đã thiếu 8.696.415.933 đồng.
+
+Phân biệt năm đầu vi phạm với năm thiếu nhiều vốn nhất. Đối chiếu số tiền bằng cách thử lại khi bớt một đồng. Tổ chức giả định cần trình ủy ban vốn cả phương án giảm tăng trưởng và huy động vốn, kiểm tra khả năng thực hiện trước kỳ vi phạm. Mô phỏng dùng ngưỡng và giả định của lab, không phải hồ sơ ICAAP đầy đủ. [Tham khảo BCBS về lập kế hoạch vốn](https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/cad/10).

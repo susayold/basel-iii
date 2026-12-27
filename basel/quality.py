@@ -252,6 +252,7 @@ class Audit:
             oid = e.obligor_id
             if (
                 oid in other
+                or retail[oid] == 0
                 or retail[oid] > 8 * BILLION
                 or (pool_known and retail[oid] * 500 > pool)
             ):

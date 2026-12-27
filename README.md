@@ -4,6 +4,16 @@ Bài lab **Basel / Capital Governance** dùng danh mục ngân hàng giả đị
 
 **[Mở website V2](https://susayold.github.io/basel-iii/) · [English](https://susayold.github.io/basel-iii/?lang=en) · [Tóm tắt quyết định](docs/reports/Executive-Summary.pdf) · [Hướng dẫn chạy và kiểm chứng](docs/v2.md)**
 
+
+## Power BI · Vốn và tài sản có rủi ro
+
+Hai trang đầu so sánh công bố hợp nhất theo TT41 của bốn ngân hàng tại 31/12/2025. Ba trang sau mô phỏng kế hoạch vốn trên một danh mục giả định độc lập.
+
+[![Vốn và tài sản có rủi ro · Ngân hàng](powerbi-preview/01-Basel.png)](powerbi-preview/01-Basel.png)
+
+[01 Ngân hàng](powerbi-preview/01-Basel.png) · [02 Cơ cấu RWA](powerbi-preview/02-Basel.png) · [03 Cơ sở](powerbi-preview/03-Basel.png) · [04 Bất lợi](powerbi-preview/04-Basel.png)  
+[05 Nghiêm trọng](powerbi-preview/05-Basel.png)
+
 ## Trình diễn trong 3 phút
 
 1. [Kế hoạch vốn](https://susayold.github.io/basel-iii/#plan) — so sánh bổ sung vốn với giảm tăng trưởng. Mở [stress test](https://susayold.github.io/basel-iii/#stress) để tìm mức phát sinh nợ xấu đầu tiên làm mất ngưỡng vốn trong lưới.

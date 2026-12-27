@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+from datetime import date
 import re
 import tempfile
 import unicodedata
@@ -9,8 +10,6 @@ from decimal import Decimal as D, ROUND_HALF_UP
 from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
-
-from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data/bank-disclosures.csv"
@@ -97,14 +96,24 @@ SEPARATE, CONSOLIDATED = "separate", "consolidated"
 COMPONENTS = ("credit", "counterparty", "operational", "market")
 
 
+PDF_LIMIT = 30 * 1024**2
+
+
 def fetch(key, cache):
     if cache is not None:
-        return (cache / f"{key}.pdf").read_bytes()
-    request = Request(URLS[key], headers={"User-Agent": "Mozilla/5.0 (Basel Capital Lab research)"})
-    with urlopen(request, timeout=30) as response:
-        blob = response.read(30 * 1024**2 + 1)
-    if not blob.startswith(b"%PDF-") or len(blob) > 30 * 1024**2:
+        with (cache / f"{key}.pdf").open("rb") as handle:
+            blob = handle.read(PDF_LIMIT + 1)
+    else:
+        request = Request(URLS[key], headers={"User-Agent": "Mozilla/5.0 (Basel Capital Lab research)"})
+        with urlopen(request, timeout=30) as response:
+            size = response.headers.get("Content-Length")
+            blob = response.read(PDF_LIMIT + 1)
+            if size and size.isdigit() and int(size) != len(blob) and len(blob) <= PDF_LIMIT:
+                raise ValueError(f"{key}: incomplete PDF download ({len(blob)} of {size} bytes)")
+    if not blob.startswith(b"%PDF-") or len(blob) > PDF_LIMIT:
         raise ValueError(f"{key}: expected a PDF under 30 MiB")
+    if b"%%EOF" not in blob[-1024:]:
+        raise ValueError(f"{key}: incomplete PDF (missing end marker); obtain a complete copy")
     return blob
 
 
@@ -114,10 +123,10 @@ def normalized(value):
                    if not unicodedata.combining(c) and not c.isspace())
 
 
-def table_value(page, label, columns=4, prefix=False):
+def table_row(page, label, columns=4, prefix=False):
     target = normalized(label)
     candidates = []
-    for line in page.splitlines():
+    for index, line in enumerate(page.splitlines()):
         cells = re.split(r"\s{2,}", line.strip())
         if len(cells) <= columns:
             continue
@@ -125,10 +134,15 @@ def table_value(page, label, columns=4, prefix=False):
         tail = cells[-columns:]
         numeric = all(re.fullmatch(r"[0-9][0-9,]*(?:\.[0-9]+)?%?", cell) for cell in tail)
         if numeric and (head == target or (prefix and head.startswith(target))):
-            candidates.append(tail)
+            candidates.append((index, tail))
     if len(candidates) != 1:
         raise ValueError(f"Expected {columns} values in exactly one row for {label!r}: {candidates}")
-    return [D(c.replace(",", "").rstrip("%")) for c in candidates[0]]
+    index, tail = candidates[0]
+    return index, [D(c.replace(",", "").rstrip("%")) for c in tail]
+
+
+def table_value(page, label, columns=4, prefix=False):
+    return table_row(page, label, columns, prefix)[1]
 
 
 def record(source, sha, bank, period, scope, pages, car, capital=None, total=None,
@@ -209,25 +223,55 @@ VIB_TABLES = {
 
 
 def read_pages(blob, page_numbers):
+    from pypdf import PdfReader
+
     pdf = PdfReader(BytesIO(blob))
     return {n: pdf.pages[n - 1].extract_text(extraction_mode="layout") for n in page_numbers}
 
 
-def require_periods(key, page, periods):
-    content = normalized(page)
-    for period in periods:
-        year, month, day = period.split("-")
-        month_en = {"06": "Jun", "09": "Sep", "12": "Dec"}[month]
-        variants = (f"{day}/{month}/{year}", f"{day} {month_en} {year}")
-        if not any(normalized(date) in content for date in variants):
-            raise ValueError(f"{key}: expected report column for {period}")
+MONTHS = {
+    name: month for month, name in enumerate(
+        ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1
+    )
+}
+
+
+def header_date(cell):
+    """Parse a whole date cell, not a date mentioned in narrative text."""
+    number = re.fullmatch(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})", cell)
+    if number:
+        day, month, year = map(int, number.groups())
+        return date(year, month, day).isoformat()
+    english = re.fullmatch(r"([0-9]{1,2})[ -]+([A-Za-z]+)[ -]+([0-9]{4})", cell)
+    if english:
+        day, month, year = english.groups()
+        month_number = MONTHS.get(month.lower()[:3])
+        if month_number:
+            return date(int(year), month_number, int(day)).isoformat()
+    return None
+
+
+def require_periods(key, page, periods, *, before_row=None, date_only=False):
+    """Check ordered table headers; do not infer dates from other page text."""
+    rows = []
+    for line in page.splitlines()[:before_row]:
+        cells = re.split(r"\s{2,}", line.strip())
+        dates = tuple(value for cell in cells if (value := header_date(cell)))
+        if dates and (not date_only or len(dates) == len(cells)):
+            rows.append(dates)
+    if before_row is not None and rows:
+        rows = rows[-1:]  # actual data table, not an earlier chart or page title
+    if not rows or any(dates != periods for dates in rows):
+        message = f"{key}: expected report columns {periods} in order; found {rows or 'none'}"
+        raise ValueError(message)
 
 
 def vpbank(key, blob, sha):
     number, labels, periods, take = VP_TABLES[key]
     page = read_pages(blob, (number,))[number]
-    require_periods(key, page, periods)
-    values = [table_value(page, label) for label in labels]
+    anchor, total = table_row(page, labels[0])
+    require_periods(key, page, periods, before_row=anchor)
+    values = [total, *(table_value(page, label) for label in labels[1:])]
     for i, (total, credit, ccr, op, market, capital, car) in enumerate(zip(*values, strict=True)):
         if i // 2 < take:
             yield record(key, sha, "VPBank", periods[i // 2], (SEPARATE, CONSOLIDATED)[i % 2],
@@ -239,12 +283,14 @@ def techcombank(key, blob, sha):
     pages = read_pages(blob, {capital_page, ratio_page})
     count = 2 * len(periods)
     page = pages[ratio_page]
-    require_periods(key, page, periods)
-    capital = table_value(pages[capital_page], "Capital", count)
-    metrics = [table_value(page, prefix, count, prefix=True) for prefix in
-               ("A Credit risk weighted assets", "B Counterparty",
+    capital_anchor, capital = table_row(pages[capital_page], "Capital", count)
+    credit_anchor, credit_rwa = table_row(page, "A Credit risk weighted assets", count, prefix=True)
+    require_periods(key, pages[capital_page], periods, before_row=capital_anchor)
+    require_periods(key, page, periods, before_row=credit_anchor)
+    metrics = [credit_rwa, *(table_value(page, prefix, count, prefix=True) for prefix in
+               ("B Counterparty",
                 "C Capital requirement for", "D Capital requirement for",
-                "E Total risk-weighted assets", "G CAR")]
+                "E Total risk-weighted assets", "G CAR"))]
     scale = D(1000) if unit == "triệu VND" else D(1)
     page_range = str(ratio_page) if capital_page == ratio_page else f"{capital_page}–{ratio_page}"
     for i, (funds, credit, ccr, op, market, total, car) in enumerate(zip(capital, *metrics, strict=True)):
@@ -257,8 +303,9 @@ def techcombank(key, blob, sha):
 def vib_history(key, blob, sha):
     numbers, periods = VIB_TABLES[key]
     pages = read_pages(blob, numbers)
+    for page in pages.values():
+        require_periods(key, page, periods, date_only=True)
     table = "\n".join(pages.values())
-    require_periods(key, table, periods)
     vi = key == "vib25"
     scopes = re.split(r"^\s*(?:Báo cáo riêng lẻ|Single)(?:\s+-\s+-)?\s*$", table, maxsplit=1, flags=re.M)
     if len(scopes) != 2:

@@ -305,14 +305,15 @@ function mountCreditStudy(){
    <div class="cp-actions"><button data-change="-1" aria-label="Previous">←</button>${p.id} / 09<button data-change="1" aria-label="Next">→</button>
    <button id="cp-mode">${cpDesign?t('Tương tác','Interactive'):t('Ảnh Power BI','Power BI screenshot')}</button>
    <button id="cp-expand">${document.fullscreenElement?t('Thoát','Exit'):t('Toàn màn hình','Full screen')}</button></div>
-   ${cpDesign?`<img alt="${p.title}" src="capital-${p.id}.png?v=area574">`:`<div class="cp-sheet cp-${concept.style}">
+   ${cpDesign?`<img alt="${p.title}" src="capital-${p.id}.png?v=frame574">`:`<div class="cp-sheet cp-${concept.style}">
    <div class="cp-top"><div><small>${p.id}　/　${p.scope}</small><h2>${caseTitle(cpIndex)}</h2></div>
    <label>${p.filter} <select>${[...(k===1?['All']:[]),...p.options].map(x=>`<option ${x===choice?'selected':''}>${x}</option>`).join('')}</select></label></div>
    <div class="cp-topic">${en?concept.tag:concept.vn}</div><div class="cp-numbers">${p.cards.map(card).join('')}</div><div class="cp-charts">${concept.charts.map(chart).join('')}</div>
    <div class="cp-table"><table><thead><tr>${p.dims.concat(ms).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.slice(0,k).concat(ms.map((_,j)=>formatStudy(r[k+j],p.formats[j]))).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}`
   const active=el.querySelector('[aria-pressed=true]')
   active.parentElement.scrollLeft=active.offsetLeft-30
-  $('#cp-comment').innerHTML=`<small>${t('NHẬN ĐỊNH TRÊN MẪU GỐC','ORIGINAL STUDY FINDING')}　/　${p.id}</small><h2>${en?p.headline:p.vi}</h2><p>${en?['Compare the shortfall under both lending mixes.','Separate large exposures from high RWA density.','Check exposure changes before attributing the increase to risk weights.','Track the lowest CAR across all years.','Reconcile provisions to retained earnings before setting dividends.','Evaluate lower growth alongside a capital injection.','Treat the crossing point as a scenario threshold, not a forecast.','Reassess the funding need after collateral stress.','Compare banks on the same date and reporting perimeter.'][cpIndex]:p.action}</p><a href="${p.source}">${t('Nguồn dữ liệu','Source aggregates')} ↗</a>`
+  paintFinding($('#cp-comment'),en?p.headline:p.vi,en?'Key finding':'Nhận định',p.id,`${en?['Compare the shortfall under both lending mixes.','Separate large exposures from high RWA density.','Check exposure changes before attributing the increase to risk weights.','Track the lowest CAR across all years.','Reconcile provisions to retained earnings before setting dividends.','Evaluate lower growth alongside a capital injection.','Treat the crossing point as a scenario threshold, not a forecast.','Reassess the funding need after collateral stress.','Compare banks on the same date and reporting perimeter.'][cpIndex]:p.action}`)
+
  }
  function step(i){cpIndex=(i+9)%9;cpFilter=undefined;draw()}
  el.onchange=e=>{cpFilter=e.target.value;draw()}
@@ -330,3 +331,33 @@ function mountCreditStudy(){
  $('.cp-dax input').oninput=e=>document.querySelectorAll('.cp-dax details').forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase()))
  draw()
 }
+function paintFinding(el,raw,label,page,detail=''){
+ const panel=document.createElement('div')
+ panel.className='crBrief'
+ const flag=document.createElement('div')
+ flag.className='crFlag'
+ flag.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 15l6-6 4 4 6-8m-5 0h5v5"/></svg>'
+ const tag=document.createElement('div')
+ tag.className='crTag'
+ tag.textContent=label
+ const text=document.createElement('div')
+ text.className='crBody'
+ const t=raw.trim().replace(/([^.!?]) (Tôi đề xuất|Tôi sẽ|I would |I recommend )/g,'$1. $2')
+ const end=t.search(/[.!?]\s+(?=[A-ZÀ-Ỹ0-9])/u)
+ const lead=end>0?t.slice(0,end+1):t
+ const tail=[end>0?t.slice(end+1).trim():'',detail.trim()].filter(Boolean).join(' ')
+ const title=document.createElement('div')
+ title.className='crLead'
+ const pattern=/(?:[+−-]?\d+(?:[.,]\d+)*(?:%|×|x\b| bp[s]?\b| điểm phần trăm| nghìn tỷ đồng| triệu USD| tỷ đồng| triệu đồng| đồng)|\$[\d.,]+[MBK]?)/gu
+ let offset=0
+ for(const match of lead.matchAll(pattern)){
+  title.append(lead.slice(offset,match.index))
+  const value=document.createElement('span');value.textContent=match[0];title.append(value)
+  offset=match.index+match[0].length
+ }
+ title.append(lead.slice(offset));text.append(tag,title)
+ if(tail){const body=document.createElement('div');body.className='crText';body.textContent=tail;text.append(body)}
+ panel.append(flag,text);el.replaceChildren(panel)
+}
+
+;(()=>{const style=document.createElement('style');style.textContent=".finding:not([hidden]),#cp-comment:has(.crBrief){display:block;background:#fff;border:0;padding:0;margin:0;box-shadow:none;border-radius:0;text-align:left}\n.crBrief{box-sizing:border-box;display:flex;align-items:flex-start;gap:18px;padding:23px clamp(18px,3vw,38px) 25px;background:linear-gradient(110deg,#f0faf9 0%,#f7faff 57%,#f2f6fe);border-top:1px solid #d7e8ea;position:relative;font-family:\"Segoe UI\",system-ui,sans-serif;overflow-wrap:anywhere;text-align:left;letter-spacing:normal}\n.crFlag{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;color:#087c72;background:#d4f4ee;border:1px solid #bde9df}\n.crBody{max-width:980px;min-width:0}\n.crTag{font:700 12px/1.5 \"Segoe UI\",system-ui,sans-serif;color:#096c65;letter-spacing:.085em;text-transform:uppercase;margin:0 0 5px}\n.crLead{font:650 clamp(18px,1.5vw,22px)/1.4 \"Segoe UI\",system-ui,sans-serif;color:#122c4a;letter-spacing:-.015em;text-wrap:pretty}\n.crLead span{color:#007469;font-weight:750}\n.crText{margin-top:7px;color:#3e5670;font:400 16px/1.58 \"Segoe UI\",system-ui,sans-serif;text-wrap:pretty}\ndialog .finding:not([hidden]){max-height:24dvh;overflow:auto}\ndialog .crBrief{padding:12px 4vw;background:#132a46;border-color:#29415e}\ndialog .crFlag{display:none}\ndialog .crTag,dialog .crLead span{color:#7ae3cf}\ndialog .crLead{color:white;font-size:17px}\ndialog .crText{color:#d6e4f5;font-size:15px;margin-top:3px}\n@media(max-width:660px){.crBrief{padding:17px 16px 20px;gap:0}.crFlag{position:absolute;right:14px;top:12px;width:29px;height:29px;border-radius:9px}.crFlag svg{width:16px}.crTag{margin-bottom:11px}.crLead{font-size:17px}.crText{font-size:15px}}\n";document.head.append(style)})()

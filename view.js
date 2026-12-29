@@ -305,7 +305,7 @@ function mountCreditStudy(){
    <div class="cp-actions"><button data-change="-1" aria-label="Previous">←</button>${p.id} / 09<button data-change="1" aria-label="Next">→</button>
    <button id="cp-mode">${cpDesign?t('Tương tác','Interactive'):t('Ảnh Power BI','Power BI screenshot')}</button>
    <button id="cp-expand">${document.fullscreenElement?t('Thoát','Exit'):t('Toàn màn hình','Full screen')}</button></div>
-   ${cpDesign?`<img alt="${p.title}" src="capital-${p.id}.png?v=frame574">`:`<div class="cp-sheet cp-${concept.style}">
+   ${cpDesign?`<img alt="${p.title}" src="capital-${p.id}.png?v=canvas155">`:`<div class="cp-sheet cp-${concept.style}">
    <div class="cp-top"><div><small>${p.id}　/　${p.scope}</small><h2>${caseTitle(cpIndex)}</h2></div>
    <label>${p.filter} <select>${[...(k===1?['All']:[]),...p.options].map(x=>`<option ${x===choice?'selected':''}>${x}</option>`).join('')}</select></label></div>
    <div class="cp-topic">${en?concept.tag:concept.vn}</div><div class="cp-numbers">${p.cards.map(card).join('')}</div><div class="cp-charts">${concept.charts.map(chart).join('')}</div>
@@ -332,32 +332,38 @@ function mountCreditStudy(){
  draw()
 }
 function paintFinding(el,raw,label,page,detail=''){
+ const en=label==='Key finding'
  const panel=document.createElement('div')
  panel.className='crBrief'
- const flag=document.createElement('div')
- flag.className='crFlag'
- flag.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 15l6-6 4 4 6-8m-5 0h5v5"/></svg>'
- const tag=document.createElement('div')
- tag.className='crTag'
- tag.textContent=label
- const text=document.createElement('div')
- text.className='crBody'
+ const body=document.createElement('div')
+ body.className='crBody'
  const t=raw.trim().replace(/([^.!?]) (Tôi đề xuất|Tôi sẽ|I would |I recommend )/g,'$1. $2')
  const end=t.search(/[.!?]\s+(?=[A-ZÀ-Ỹ0-9])/u)
  const lead=end>0?t.slice(0,end+1):t
- const tail=[end>0?t.slice(end+1).trim():'',detail.trim()].filter(Boolean).join(' ')
- const title=document.createElement('div')
- title.className='crLead'
- const pattern=/(?:[+−-]?\d+(?:[.,]\d+)*(?:%|×|x\b| bp[s]?\b| điểm phần trăm| nghìn tỷ đồng| triệu USD| tỷ đồng| triệu đồng| đồng)|\$[\d.,]+[MBK]?)/gu
- let offset=0
- for(const match of lead.matchAll(pattern)){
-  title.append(lead.slice(offset,match.index))
-  const value=document.createElement('span');value.textContent=match[0];title.append(value)
-  offset=match.index+match[0].length
+ let tail=end>0?t.slice(end+1).trim():''
+ const rec=tail.search(/(?:^|(?<=[.!?]\s))(?:Tôi đề xuất|Tôi sẽ|Nên |Cần kiểm định lại|I would |I recommend )/u)
+ if(rec>=0){detail=tail.slice(rec).replace(/^Tôi đề xuất /,'').trim(); detail=detail.charAt(0).toUpperCase()+detail.slice(1);tail=tail.slice(0,rec).trim()}
+ function cell(cls,title,str){
+  const box=document.createElement('div'),tag=document.createElement('div'),value=document.createElement('div')
+  box.className='crCell '+cls+'Box';tag.className='crTag';tag.textContent=title
+  value.className=cls
+  const pattern=/[+−-]?\d+(?:[.,]\d+)*(?:%|×|x\b| bp[s]?\b|(?= (?:giá trị|ngày đáo hạn|ô|hồ sơ|khoản vay|tuần|ca xấu|dòng)(?:\s|[.,]|$)))|\$[\d.,]+[MBK]?/gu
+  let i=0
+  for(const m of str.matchAll(pattern)){
+   value.append(str.slice(i,m.index))
+   const num=document.createElement('span');num.textContent=m[0];value.append(num);i=m.index+m[0].length
+  }
+  value.append(str.slice(i));box.append(tag,value);body.append(box)
  }
- title.append(lead.slice(offset));text.append(tag,title)
- if(tail){const body=document.createElement('div');body.className='crText';body.textContent=tail;text.append(body)}
- panel.append(flag,text);el.replaceChildren(panel)
+ cell('crLead',en?'Key finding':'Phát hiện chính',lead)
+ if(tail)cell('crText',en?'Business context':'Ý nghĩa',tail)
+ if(detail)cell('crAction',en?'Next step':'Đề xuất',detail)
+ const cells=[...body.children]
+ body.style.setProperty('--tracks',cells.map((c,i)=>Math.max(.88,Math.min(1.38,Math.sqrt(c.lastChild.textContent.length/75)*(i===0?1.13:1))).toFixed(2)+'fr').join(' '))
+ panel.append(body);el.replaceChildren(panel)
 }
 
+
 ;(()=>{const style=document.createElement('style');style.textContent=".finding:not([hidden]),#cp-comment:has(.crBrief){display:block;background:#fff;border:0;padding:0;margin:0;box-shadow:none;border-radius:0;text-align:left}\n.crBrief{box-sizing:border-box;display:flex;align-items:flex-start;gap:18px;padding:23px clamp(18px,3vw,38px) 25px;background:linear-gradient(110deg,#f0faf9 0%,#f7faff 57%,#f2f6fe);border-top:1px solid #d7e8ea;position:relative;font-family:\"Segoe UI\",system-ui,sans-serif;overflow-wrap:anywhere;text-align:left;letter-spacing:normal}\n.crFlag{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;color:#087c72;background:#d4f4ee;border:1px solid #bde9df}\n.crBody{max-width:980px;min-width:0}\n.crTag{font:700 12px/1.5 \"Segoe UI\",system-ui,sans-serif;color:#096c65;letter-spacing:.085em;text-transform:uppercase;margin:0 0 5px}\n.crLead{font:650 clamp(18px,1.5vw,22px)/1.4 \"Segoe UI\",system-ui,sans-serif;color:#122c4a;letter-spacing:-.015em;text-wrap:pretty}\n.crLead span{color:#007469;font-weight:750}\n.crText{margin-top:7px;color:#3e5670;font:400 16px/1.58 \"Segoe UI\",system-ui,sans-serif;text-wrap:pretty}\ndialog .finding:not([hidden]){max-height:24dvh;overflow:auto}\ndialog .crBrief{padding:12px 4vw;background:#132a46;border-color:#29415e}\ndialog .crFlag{display:none}\ndialog .crTag,dialog .crLead span{color:#7ae3cf}\ndialog .crLead{color:white;font-size:17px}\ndialog .crText{color:#d6e4f5;font-size:15px;margin-top:3px}\n@media(max-width:660px){.crBrief{padding:17px 16px 20px;gap:0}.crFlag{position:absolute;right:14px;top:12px;width:29px;height:29px;border-radius:9px}.crFlag svg{width:16px}.crTag{margin-bottom:11px}.crLead{font-size:17px}.crText{font-size:15px}}\n";document.head.append(style)})()
+
+;(()=>{const st=document.createElement("style");st.textContent=".finding:not([hidden]),#cp-comment:has(.crBrief){container-type:inline-size;display:block;padding:0;border:0;background:#fff;margin:0;border-radius:0}\n.crBrief,dialog .crBrief{display:block;background:white;padding:0;letter-spacing:normal;overflow-wrap:anywhere;border-top:1px solid #dce5ef;text-align:left}\n.crBody{display:grid;grid-template-columns:var(--tracks);padding:22px 0;max-width:none;gap:0;align-items:stretch}\n.crCell{min-width:0;padding:0 clamp(16px,2cqw,28px);border-left:1px solid #dce5ef}\n.crCell:first-child{border:0}\n.crCell .crTag{display:flex;align-items:center;gap:9px;margin:0 0 8px;font:700 12px/1.5 \"Segoe UI\",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#245678}\n.crTag:before{display:block;content:\"\";width:14px;height:3px;border-radius:3px;background:currentColor}\n.crTextBox .crTag{color:#5953a9}\n.crActionBox .crTag{color:#007567}\n.crCell .crLead,.crCell .crAction,.crCell .crText{margin:0;padding:0;font:400 16px/1.5 \"Segoe UI\",system-ui,sans-serif;letter-spacing:normal;color:#364e67;text-wrap:pretty}\n.crCell .crLead{font-weight:650;color:#132e4a;font-size:17px;line-height:1.42}\n.crCell .crLead span{color:#007569;font-weight:700}\n.crCell .crAction{color:#174c4a;font-weight:500}\n.crBody .crContext{grid-column:1/-1;border-top:1px solid #dce5ef;padding:11px 0 0;margin:17px 2cqw -5px;font:400 14px/1.5 \"Segoe UI\",system-ui,sans-serif;color:#53677d}\ndialog .crBody{padding:14px 0}\ndialog .finding:not([hidden]){max-height:36dvh;overflow:auto}\ndialog .crBrief{border-top:0}\n@container(max-width:780px){\n .crBody,dialog .crBody{grid-template-columns:1fr;padding:16px 18px;gap:13px}\n .crCell{padding:0;border:0}\n .crCell .crTag{margin-bottom:4px;font-size:11px}\n .crCell .crLead,.crCell .crText,.crCell .crAction{font-size:15px}\n .crBody .crContext{margin:0;font-size:13px}\n}\n";document.head.append(st)})();
